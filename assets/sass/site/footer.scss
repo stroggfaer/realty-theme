@@ -13,6 +13,10 @@
     align-items: center;
     justify-content: space-between;
     gap: 16px;
+    @media screen and (max-width: $media-sm) {
+      flex-direction: column;
+      text-align: center;
+    }
   }
   .footer__copyright {
     font-size: 14px;

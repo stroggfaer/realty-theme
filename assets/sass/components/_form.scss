@@ -482,9 +482,37 @@
     }
 
     @media screen and (max-width: $media-md) {
+        height: auto;
+        border-radius: 20px;
+        .filter-actions .button__com {
+            width: 100%;
+        }
+        .line {
+            display: none;
+        }
+        .el-date-editor--daterange {
+            width: 100%;
+            left: 7px;
+        }
+        .input-group__com .input-with-icon .icon {
+
+        }
 
     }
 }
+@media screen and (max-width: $media-md) {
+    .el-date-range-picker .el-picker-panel__body {
+        display: flex;
+        flex-direction: column;
+        .el-date-range-picker__content {
+            width: 100%;
+        }
+    }
+    .el-date-range-picker {
+        width: auto;
+    }
+}
+
 // шапка
 header.site-header {
     .main-search-form-container {
@@ -558,6 +586,15 @@ header.site-header {
                 padding-left: 6px;
                 padding-right: 6px;
             }
+        }
+        @media screen and (max-width: $media_lg) {
+          max-width: 60%;
+        }
+        @media screen and (max-width: $media-md) {
+          max-width: 70%;
+        }
+        @media screen and (max-width: $media-sm) {
+          max-width: 100%;
         }
     }
 }

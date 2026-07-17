@@ -34,6 +34,9 @@ body:has(.my-dashboard-layout) {
   line-height: 1.5;
   //height: 100%;
   flex: 1;
+  @media screen and (max-width: $media-md) {
+    flex-direction: column;
+  }
   // ── Main ────────────────────────────────────────────────────
   .my-main-content {
     flex: 1;
@@ -64,6 +67,9 @@ body:has(.my-dashboard-layout) {
     grid-template-columns: 1fr 354px;
     gap: 15px;
     align-items: start;
+    @media screen and (max-width: $media-md) {
+      grid-template-columns: 1fr;
+    }
   }
 
   // ── Booking card ────────────────────────────────────────────
@@ -79,6 +85,11 @@ body:has(.my-dashboard-layout) {
     gap: 20px;
     padding: 24px;
     border-bottom: 1px solid var(--color-border);
+    @media screen and (max-width: $media-sm) {
+      flex-direction: column;
+      gap: 12px;
+      padding: 16px;
+    }
   }
 
   .my-booking-image {
@@ -190,6 +201,9 @@ body:has(.my-dashboard-layout) {
   .my-booking-details {
     display: grid;
     grid-template-columns: 1fr 1fr;
+    @media screen and (max-width: $media-sm) {
+      grid-template-columns: 1fr;
+    }
   }
 
   .my-details-section {
@@ -197,6 +211,13 @@ body:has(.my-dashboard-layout) {
 
     & + .my-details-section {
       border-left: 1px solid var(--color-border);
+    }
+    @media screen and (max-width: $media-sm) {
+      padding: 16px;
+      & + .my-details-section {
+        border-left: none;
+        border-top: 1px solid var(--color-border);
+      }
     }
   }
 
@@ -268,6 +289,9 @@ body:has(.my-dashboard-layout) {
   .my-content-sidebar {
     position: sticky;
     top: 24px;
+    @media screen and (max-width: $media-md) {
+      position: static;
+    }
   }
 
   .my-actions-panel {
@@ -463,6 +487,11 @@ body:has(.my-dashboard-layout) {
   .my-threads-table {
     width: 100%;
     border-collapse: collapse;
+    @media screen and (max-width: $media-md) {
+      display: block;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
 
     thead {
       background: #f9fafb;

@@ -450,6 +450,18 @@ article.post {
   position: relative;
   border-radius: 18px;
   margin-top: 40px;
+  @media screen and (max-width: $media-md) {
+    min-height: 350px;
+    padding: 30px 0;
+    margin-top: 20px;
+    border-radius: 12px;
+  }
+  @media screen and (max-width: $media-sm) {
+    min-height: 280px;
+    padding: 20px 0;
+    margin-top: 12px;
+    border-radius: 8px;
+  }
   .hero-content {
     width: 100%;
     padding: 0 20px;
@@ -460,10 +472,24 @@ article.post {
     font-size: 40px;
     margin-bottom: 15px;
     color: #fff;
+    @media screen and (max-width: $media-md) {
+      font-size: 28px;
+    }
+    @media screen and (max-width: $media-sm) {
+      font-size: 22px;
+    }
   }
   .hero-subtitle {
     font-size: 24px;
     margin-bottom: 50px;
+    @media screen and (max-width: $media-md) {
+      font-size: 18px;
+      margin-bottom: 30px;
+    }
+    @media screen and (max-width: $media-sm) {
+      font-size: 16px;
+      margin-bottom: 20px;
+    }
   }
 }
 
@@ -486,10 +512,6 @@ article.post {
   border-radius: $border-radius;
 }
 
-
-
-
-
 // ──────────────── FILTER RESET STICKY BUTTON ────────────────
 .filter-reset-sticky {
   position: sticky;
@@ -505,9 +527,6 @@ article.post {
     color: #fff;
     border-color: #000;
     height: 45px;
-  }
-
-  @media screen and (max-width: $media-sm) {
   }
 }
 
@@ -529,13 +548,18 @@ article.post {
   flex: 0 0 288px;
   padding: 20px;
   border-radius: 20px;
+  @media screen and (max-width: $media-md) {
+    width: 100%;
+    flex: 0 0 100%;
+    padding: 16px;
+  }
   .property-archive-filters {
      position: sticky;
      top: 10px;
+     @media screen and (max-width: $media-md) {
+       position: static;
+     }
   }
-  //.price-range-wrapper .price-input {
-  //  --el-input-border-color: #{$color-readonly-grey};
-  //}
   .price-range-wrapper .price-input .el-input__wrapper {
     width: 100%;
   }
@@ -560,7 +584,6 @@ article.post {
       background: $color-black-lite;
     }
   }
-
 }
 
 // ============================================================================
@@ -577,9 +600,7 @@ article.post {
   position: absolute;
   pointer-events: auto;
   z-index: 10;
-  // Оптимизация для GPU-accelerated трансформаций
   will-change: transform, z-index;
-  // Важно: transform-origin для правильного позиционирования
   transform-origin: center bottom;
 
   .price-text {
@@ -601,7 +622,6 @@ article.post {
     }
   }
   
-  // Активный маркер (когда popover открыт)
   &.active {
     background: $color_green;
     box-shadow: 0 4px 16px rgba(48, 120, 117, 0.5);
@@ -615,12 +635,10 @@ article.post {
 }
 
 // ============================================================================
-// Popover недвижимости на карте (кастомный, без Element Plus)
+// Popover недвижимости на карте
 // ============================================================================
 
 .map-marker-popover-container {
-  // FIXED positioning - контейнер НЕ влияет на popover
-  // Popover сам использует position: fixed
   position: fixed;
   top: 0;
   left: 0;
@@ -641,8 +659,10 @@ article.post {
   transform: translate(-50%, -100%) scale(0.9);
   transition: opacity 0.2s ease, transform 0.2s ease;
   pointer-events: auto;
-  // FIXED positioning - жесткая привязка к viewport
   position: fixed;
+  @media screen and (max-width: $media-sm) {
+    width: 280px;
+  }
   
   &.custom-popover--visible {
     opacity: 1;
@@ -795,4 +815,112 @@ article.post {
       margin-left: 2px;
     }
   }
+}
+
+// ──────────────── MAIN SEARCH FORM ────────────────
+
+.main-search-form-container {
+    background-color: #fff;
+    max-width: 960px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 8px 14px;
+    border-radius: 100px;
+    height: 70px;
+    @media screen and (max-width: $media-md) {
+      border-radius: 50px;
+      height: auto;
+      padding: 8px 14px;
+      .property-filter-form {
+        flex-direction: column;
+        .filter-row {
+          flex-direction: column;
+          .el-autocomplete {
+            max-width: 100%;
+          }
+          .el-date-editor--daterange {
+            max-width: 100%;
+          }
+        }
+      }
+    }
+    @media screen and (max-width: $media-sm) {
+      max-width: 100%;
+      padding: 8px 10px;
+      .property-filter-form .filter-row {
+        gap: 4px;
+      }
+    }
+    .property-filter-form {
+        display: flex;
+        width: 100%;
+        .filter-row {
+            display: flex;
+            gap: 5px;
+            width: 100%;
+            align-items: center;
+            .input-group__com {
+                .input-with-icon {
+                    .input__com {
+                        background: none;
+                        border: none;
+                        height: 50px;
+                    }
+                    .guests-placeholder {
+                        pointer-events: none;
+                    }
+                }
+            }
+        }
+
+        .button__com.lg {
+            padding: 15px 20px;
+            min-height: 48px;
+        }
+        .el-autocomplete {
+            max-width: 300px;
+            .el-input {
+                border: none;
+            }
+            .el-input__wrapper {
+                box-shadow: unset;
+            }
+            .el-input__inner {
+                border: none;
+                height: 50px;
+                font-size: 16px;
+                font-weight: 500;
+            }
+            .el-input__prefix-inner>:last-child {
+                margin-right: 4px;
+            }
+        }
+        .el-date-editor--daterange {
+            height: 50px;
+            max-width: 230px;
+            box-shadow: unset !important;
+            .el-input__wrapper {
+                box-shadow: unset;
+            }
+            .el-range-input {
+                border: none;
+                height: 50px;
+                font-size: 16px;
+                font-weight: 500;
+            }
+        }
+        .el-input .el-input__icon,.el-date-editor .el-range__close-icon {
+            font-size: 24px;
+        }
+        .line {
+            height: 40px;
+            width: 1px;
+            background: var(--el-text-color-placeholder);
+            opacity: .4;
+        }
+        .filter-actions {
+            display: block;
+            margin: 0px;
+        }
+    }
 }

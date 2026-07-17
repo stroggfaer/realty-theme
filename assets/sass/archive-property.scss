@@ -1,7 +1,7 @@
 .site-main-map {
   .property-archive-container {
     display: flex;
-    @media (max-width: 768px) {
+    @media (max-width: $media-md) {
       flex-direction: column;
     }
   }
@@ -15,6 +15,9 @@
   .property-layout {
     display: flex;
     height: 100%;
+    @media screen and (max-width: $media-md) {
+      flex-direction: column;
+    }
     .breadcrumb__com {
        padding-top: 0px;
     }

@@ -151,12 +151,25 @@
      justify-content: space-between;
      align-items: center;
      margin-bottom: 32px;
+     @media screen and (max-width: $media-sm) {
+       flex-direction: column;
+       gap: 12px;
+       align-items: flex-start;
+     }
   }
 }
 .properties-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 24px;
+  @media screen and (max-width: $media-md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media screen and (max-width: $media-sm) {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 12px;
+  }
 }
 // Тизер;
 .property-card {
@@ -215,8 +228,6 @@
        .map-location {
          &.active {
            .material-symbols-outlined {
-             //color: #fff;
-             //font-variation-settings: 'FILL' 1;
            }
          }
        }
@@ -246,6 +257,25 @@
      flex-direction: column;
      padding: 14px;
      height: 120px;
+  }
+  @media screen and (max-width: $media-sm) {
+    .property-thumbnail {
+      height: 200px;
+    }
+    .property-content {
+      height: auto;
+      min-height: 100px;
+      padding: 12px;
+    }
+    .property-meta .property-address {
+      font-size: 11px;
+    }
+    .entry-header .entry-title a {
+      font-size: 14px;
+    }
+    .property-meta .property-price {
+      font-size: 14px;
+    }
   }
   .entry-header {
     display: flex;
@@ -380,6 +410,10 @@
 .chip-container {
   display: flex;
   gap: 12px;
+  @media screen and (max-width: $media-sm) {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
 }
 
 .chip__com {
@@ -426,11 +460,24 @@
   width: 100%;
   max-width: 1168px;
   margin: 0 auto;
+  @media screen and (max-width: $media-md) {
+    flex-direction: column;
+    padding: 24px;
+    gap: 24px;
+  }
+  @media screen and (max-width: $media-sm) {
+    padding: 16px;
+    gap: 16px;
+    border-radius: 16px;
+  }
   .map-card__com-content {
     flex: 1;
     display: flex;
     flex-direction: column;
     gap: 16px;
+    @media screen and (max-width: $media-md) {
+      width: 100%;
+    }
   }
 
   .map-card__com-title {
@@ -438,6 +485,9 @@
     font-weight: 700;
     color: #1a1a1a;
     margin: 0;
+    @media screen and (max-width: $media-sm) {
+      font-size: 24px;
+    }
   }
 
   .map-card__com-description {
@@ -446,10 +496,16 @@
     color: #717171;
     margin: 0;
     margin-bottom: 8px;
+    @media screen and (max-width: $media-sm) {
+      font-size: 14px;
+    }
   }
 
   .button__com {
     max-width: 260px;
+    @media screen and (max-width: $media-md) {
+      max-width: 100%;
+    }
   }
   .map-card__com-image-wrapper {
     flex: 1;
@@ -464,6 +520,10 @@
     box-shadow: 0 10px 30px rgba(0,0,0,0.05);
     height: 250px;
     position: relative;
+    @media screen and (max-width: $media-md) {
+      width: 100%;
+      height: 200px;
+    }
     .point {
        position: absolute;
        inset: 0px;
@@ -492,7 +552,6 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    // Если нужно добавить легкий зум как на макете
     transform: scale(1.1);
   }
 }
@@ -525,7 +584,7 @@
       color: $color-site;
     }
   }
-  @media (max-width: 768px) {
+  @media screen and (max-width: $media-xs) {
     grid-template-columns: 1fr;
   }
 }
@@ -566,8 +625,11 @@
       font-weight: 400;
     }
   }
-  @media (max-width: 768px) {
+  @media screen and (max-width: $media-xs) {
     width: calc(50% - 10px);
+  }
+  @media screen and (max-width: $media-sm) {
+    width: 100%;
   }
 }
 .material-symbols-outlined {
@@ -587,4 +649,3 @@
     transform: translateY(-50%) rotate(-45deg);
   }
 }
-

@@ -1,5 +1,8 @@
 .page-wrapper {
     padding: 40px 0;
+    @media screen and (max-width: $media-sm) {
+        padding: 20px 0;
+    }
 }
 
 .page-card {
@@ -17,6 +20,9 @@
         color: $color-site; // Dark teal/green
         margin: 0 0 15px 0;
         line-height: 1.2;
+        @media screen and (max-width: $media-sm) {
+            font-size: 24px;
+        }
     }
 
     .page-meta {

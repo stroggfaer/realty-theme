@@ -62,7 +62,7 @@ $slot_center = apply_filters('realty_header_slot', '');
                          </a>
                      </div>
                  <?php else : ?>
-                     <a href="<?php echo esc_url( home_url( '/my-auth/' ) ); ?>" class="button__com">Вход</a>
+                     <a href="<?php echo esc_url( home_url( '/my-auth/' ) ); ?>" class="button__com danger">Вход</a>
                      <a href="<?php echo esc_url( add_query_arg( 'tab', 'register', home_url( '/my-auth/' ) ) ); ?>" class="button__com link">Регистрация</a>
                  <?php endif; ?>
             </div>

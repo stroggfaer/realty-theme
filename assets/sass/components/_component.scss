@@ -269,9 +269,14 @@
     }
     .property-meta .property-address {
       font-size: 11px;
+      line-height: 16px;
     }
     .entry-header .entry-title a {
       font-size: 14px;
+      // На мобилке переносим заголовок вместо обрезки многоточием
+      white-space: normal;
+      overflow-wrap: anywhere;
+      display: block;
     }
     .property-meta .property-price {
       font-size: 14px;
@@ -410,9 +415,10 @@
 .chip-container {
   display: flex;
   gap: 12px;
+  flex-wrap: wrap;
+
   @media screen and (max-width: $media-sm) {
     gap: 8px;
-    flex-wrap: wrap;
   }
 }
 

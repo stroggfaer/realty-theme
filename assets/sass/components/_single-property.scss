@@ -4,15 +4,18 @@
         margin-bottom: 24px;
         margin-top: 0px;
     }
-
     .property-columns {
         display: grid;
         grid-template-columns: 1fr 400px;
         gap: 30px;
 
         /* Адаптивность для планшетов и мобильных */
-        @media (max-width: $media_lg) {
+        @media (max-width: 1024px) {
             grid-template-columns: 1fr;
+
+            .property-aside {
+                width: 100%;
+            }
         }
     }
     // Контейнер галереи недвижимости
@@ -58,7 +61,7 @@
         /* Активная миниатюра */
         .thumb-slider-wrapper .splide__slide.is-active {
             opacity: 1;
-            border: 2px solid $color-site;
+            border: 2px solid $color-blue;
         }
 
         /* Одиночное изображение */
@@ -79,7 +82,7 @@
         }
 
         /* Адаптивность для мобилок */
-        @media (max-width: $media-xs) {
+        @media (max-width: 768px) {
             .property-gallery {
                 flex-direction: column;
             }
@@ -132,56 +135,24 @@
         }
         position: sticky;
         top: 20px;
-        @media screen and (max-width: $media-md) {
-          position: static;
-        }
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
     }
     .property-aside {
         width: 400px;
         color: $color-black;
         height: 100%;
-        @media screen and (max-width: $media-md) {
-          width: 100%;
-        }
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
         .card-header {
             display: flex;
             justify-content: space-between;
             align-items: baseline;
-            margin-bottom: 24px;
+            margin-bottom: 0;
         }
-
-        .price {
-            .amount {
-                font-size: 26px;
-                font-weight: 700;
-            }
-
-            .period {
-                font-size: 16px;
-                color: $color-dark-grey;
-            }
-        }
-
-        .rating {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            font-size: 14px;
-            .material-symbols-outlined {
-                color: $color_orange;
-            }
-        }
-
-        .star-icon {
-            font-size: 18px !important;
-            font-variation-settings: 'FILL' 1;
-        }
-
-        .reviews-count {
-            color: $color-dark-grey;
-            text-decoration: none;
-        }
-
+// ...existing code...
         /* Блок профиля */
         .host-info {
             display: flex;
@@ -190,32 +161,18 @@
             padding: 16px;
             border: 1px solid $color-border-ling;
             border-radius: $border-radius;
-            margin-bottom: 24px;
+            margin-bottom: 0;
             background-color: rgb(250 250 249 / 1)
         }
-        .host-details {
-            h3 {
-                margin: 0;
-                font-size: 16px;
-                font-weight: 600;
-            }
-
-            .hint {
-                margin: 2px 0 0 0;
-                font-size: 12px;
-                line-height: 16px;
-                color: $color-dark-grey;
-                font-weight: 300;
-            }
-        }
-
+// ...existing code...
         /* Кнопки */
         .contact-card-wrap {
             display: flex;
             flex-direction: column;
             gap: 12px;
-            margin-bottom: 24px;
+            margin-bottom: 0;
         }
+// ...existing code...
 
         /* Футер */
         .card-footer {
@@ -255,12 +212,6 @@
                     opacity: 0.8;
                 }
             }
-            .favorite {
-                &.active span {
-                    color: $color-green;
-                    font-variation-settings: "FILL" 1;
-                }
-            }
         }
     }
     .location {
@@ -284,7 +235,7 @@
         flex-wrap: wrap;
         gap: 40px;
         border-top: 1px solid $color-border-ling;
-        @media (max-width: $media-xs) {
+        @media (max-width: 768px) {
             gap: 20px;
         }
     }
@@ -313,197 +264,113 @@
             border-top: 1px solid $color-border-ling;
         }
     }
-
-    // Отзывы
-    .property-reviews {
-        .reviews-summary {
-            display: flex;
-            gap: 40px;
-            align-items: flex-start;
-            margin-bottom: 32px;
-            @media (max-width: $media-xs) {
-                flex-direction: column;
-                gap: 20px;
-            }
-        }
-
-        .reviews-summary__overall {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            min-width: 120px;
-            padding: 20px;
-            border-radius: $border-radius;
-            background: $color-medium-grey;
-            .star-icon {
-                font-size: 32px !important;
-                color: $color_orange;
-                font-variation-settings: 'FILL' 1;
-            }
-        }
-
-        .reviews-summary__value {
-            font-size: 36px;
-            font-weight: 700;
-            line-height: 1.2;
-        }
-
-        .reviews-summary__count {
-            font-size: 14px;
-            color: $color-dark-grey;
-            margin-top: 4px;
-        }
-
-        .reviews-summary__criteria {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .reviews-criterion {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .reviews-criterion__label {
-            min-width: 140px;
-            font-size: 14px;
-            color: $color-dark-grey-2;
-            @media (max-width: $media-xs) {
-                min-width: 100px;
-            }
-        }
-
-        .reviews-criterion__bar {
-            flex: 1;
-            height: 8px;
-            background: $color-border-ling;
-            border-radius: 4px;
-            overflow: hidden;
-        }
-
-        .reviews-criterion__fill {
-            height: 100%;
-            background: $color-site;
-            border-radius: 4px;
-            transition: width 0.3s ease;
-        }
-
-        .reviews-criterion__value {
-            min-width: 30px;
-            text-align: right;
-            font-size: 14px;
-            font-weight: 600;
-        }
-
-        .reviews-list {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-
-        .review-item {
-            padding: 20px;
-            border: 1px solid $color-border-ling;
-            border-radius: $border-radius;
-            background: $color-white;
-        }
-
-        .review-item__header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 12px;
-        }
-
-        .review-item__author {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .review-item__avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: $color-site;
-            color: $color-white;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 18px;
-            font-weight: 600;
-            text-transform: uppercase;
-        }
-
-        .review-item__meta {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .review-item__name {
-            font-size: 15px;
-            font-weight: 600;
-        }
-
-        .review-item__date {
-            font-size: 13px;
-            color: $color-dark-grey;
-        }
-
-        .review-item__rating {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            .star-icon {
-                font-size: 20px !important;
-                color: $color_orange;
-                font-variation-settings: 'FILL' 1;
-            }
-        }
-
-        .review-item__rating-value {
-            font-size: 16px;
-            font-weight: 700;
-        }
-
-        .review-item__comment {
-            font-size: 15px;
-            line-height: 1.6;
-            color: $color-black-lite;
-        }
-
-        .reviews-empty {
-            color: $color-dark-grey;
-            font-size: 15px;
-        }
-    }
 }
-
-
 .property-booking-sidebar {
-  .booking-dates,.booking-guests {
-      margin-bottom: 8px;
-  }
-}
-.splide.thumb-slider-wrapper {
-    border-radius: 8px;
-    overflow: hidden;
-}
-//
-.property-gallery {
-    .splide__arrow {
-        background: $color-black !important;
-        display: none;
-        svg {
-            fill: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: $color-white;
+
+    .booking-dates {
+        .booking-date-picker {
+            width: 100%;
+            
+            .el-range-input {
+                width: 100%;
+                height: 48px;
+                border-radius: 8px;
+                border: 1px solid $color-border;
+                padding: 0 12px;
+                font-size: 14px;
+                transition: border-color 0.2s ease;
+                color: $color-black;
+
+                &:focus {
+                    border-color: $color-blue;
+                }
+            }
+
+            .el-range-separator {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: $color-dark-grey;
+                font-weight: 300;
+            }
+
+            .el-input__icon {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: $color-dark-grey;
+                
+                .material-symbols-outlined {
+                    font-size: 20px;
+                }
+            }
         }
     }
-    &:hover {
-        .splide__arrow {
+
+    .booking-guests {
+        .guests-trigger {
             display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            height: 48px;
+            padding: 0 12px;
+            border: 1px solid $color-border;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+            background: $color-white;
+
+            &:hover {
+                background-color: rgba(0, 0, 0, 0.02);
+                border-color: $color-blue;
+            }
+
+            .material-symbols-outlined {
+                font-size: 20px;
+                color: $color-dark-grey;
+            }
+
+            .guests-placeholder {
+                border: none;
+                background: transparent;
+                font-size: 14px;
+                color: $color-black;
+                width: 100%;
+                cursor: pointer;
+                outline: none;
+                text-align: left;
+                font-family: inherit;
+            }
+        }
+    }
+
+    .booking-contact-btn {
+        width: 100%;
+        height: 52px;
+        background-color: $color-site;
+        color: $color-white;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.3s ease, transform 0.1s active;
+        margin-top: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        &:hover {
+            background-color: darken($color-site, 10%);
+        }
+
+        &:active {
+            transform: scale(0.98);
         }
     }
 }

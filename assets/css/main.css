@@ -3281,7 +3281,7 @@ header.site-header .main-search-form-container .property-filter-form .el-input__
   gap: 30px;
   /* Адаптивность для планшетов и мобильных */
 }
-@media (max-width: 1200px) {
+@media (max-width: 1024px) {
   .property-detail .property-columns {
     grid-template-columns: 1fr;
   }
@@ -3327,7 +3327,7 @@ header.site-header .main-search-form-container .property-filter-form .el-input__
 }
 .property-detail .property-gallery-container .thumb-slider-wrapper .splide__slide.is-active {
   opacity: 1;
-  border: 2px solid #307875;
+  border: 2px solid #1890FF;
 }
 .property-detail .property-gallery-container {
   /* Одиночное изображение */
@@ -3349,7 +3349,7 @@ header.site-header .main-search-form-container .property-filter-form .el-input__
 .property-detail .property-gallery-container {
   /* Адаптивность для мобилок */
 }
-@media (max-width: 720px) {
+@media (max-width: 768px) {
   .property-detail .property-gallery-container .property-gallery {
     flex-direction: column;
   }
@@ -3398,52 +3398,23 @@ header.site-header .main-search-form-container .property-filter-form .el-input__
 .property-detail .property-contact-card {
   position: sticky;
   top: 20px;
-}
-@media screen and (max-width: 992px) {
-  .property-detail .property-contact-card {
-    position: static;
-  }
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 .property-detail .property-aside {
   width: 400px;
   color: rgb(19, 22, 22);
   height: 100%;
-}
-@media screen and (max-width: 992px) {
-  .property-detail .property-aside {
-    width: 100%;
-  }
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 .property-detail .property-aside .card-header {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  margin-bottom: 24px;
-}
-.property-detail .property-aside .price .amount {
-  font-size: 26px;
-  font-weight: 700;
-}
-.property-detail .property-aside .price .period {
-  font-size: 16px;
-  color: #969696;
-}
-.property-detail .property-aside .rating {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 14px;
-}
-.property-detail .property-aside .rating .material-symbols-outlined {
-  color: #F78522;
-}
-.property-detail .property-aside .star-icon {
-  font-size: 18px !important;
-  font-variation-settings: "FILL" 1;
-}
-.property-detail .property-aside .reviews-count {
-  color: #969696;
-  text-decoration: none;
+  margin-bottom: 0;
 }
 .property-detail .property-aside {
   /* Блок профиля */
@@ -3455,20 +3426,8 @@ header.site-header .main-search-form-container .property-filter-form .el-input__
   padding: 16px;
   border: 1px solid rgb(243, 244, 246);
   border-radius: 16px;
-  margin-bottom: 24px;
+  margin-bottom: 0;
   background-color: rgb(250, 250, 249);
-}
-.property-detail .property-aside .host-details h3 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-}
-.property-detail .property-aside .host-details .hint {
-  margin: 2px 0 0 0;
-  font-size: 12px;
-  line-height: 16px;
-  color: #969696;
-  font-weight: 300;
 }
 .property-detail .property-aside {
   /* Кнопки */
@@ -3477,7 +3436,7 @@ header.site-header .main-search-form-container .property-filter-form .el-input__
   display: flex;
   flex-direction: column;
   gap: 12px;
-  margin-bottom: 24px;
+  margin-bottom: 0;
 }
 .property-detail .property-aside {
   /* Футер */
@@ -3517,10 +3476,6 @@ header.site-header .main-search-form-container .property-filter-form .el-input__
 .property-detail .entry-header .action .material-symbols-outlined:hover {
   opacity: 0.8;
 }
-.property-detail .entry-header .action .favorite.active span {
-  color: #307875;
-  font-variation-settings: "FILL" 1;
-}
 .property-detail .location {
   display: flex;
   margin-top: 10px;
@@ -3543,7 +3498,7 @@ header.site-header .main-search-form-container .property-filter-form .el-input__
   gap: 40px;
   border-top: 1px solid rgb(243, 244, 246);
 }
-@media (max-width: 720px) {
+@media (max-width: 768px) {
   .property-detail .property-features {
     gap: 20px;
   }
@@ -3569,171 +3524,98 @@ header.site-header .main-search-form-container .property-filter-form .el-input__
   padding-top: 15px;
   border-top: 1px solid rgb(243, 244, 246);
 }
-.property-detail .property-reviews .reviews-summary {
-  display: flex;
-  gap: 40px;
-  align-items: flex-start;
-  margin-bottom: 32px;
-}
-@media (max-width: 720px) {
-  .property-detail .property-reviews .reviews-summary {
-    flex-direction: column;
-    gap: 20px;
-  }
-}
-.property-detail .property-reviews .reviews-summary__overall {
+
+.property-booking-sidebar {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  min-width: 120px;
-  padding: 20px;
-  border-radius: 16px;
-  background: #F8F8F8;
-}
-.property-detail .property-reviews .reviews-summary__overall .star-icon {
-  font-size: 32px !important;
-  color: #F78522;
-  font-variation-settings: "FILL" 1;
-}
-.property-detail .property-reviews .reviews-summary__value {
-  font-size: 36px;
-  font-weight: 700;
-  line-height: 1.2;
-}
-.property-detail .property-reviews .reviews-summary__count {
-  font-size: 14px;
-  color: #969696;
-  margin-top: 4px;
-}
-.property-detail .property-reviews .reviews-summary__criteria {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.property-detail .property-reviews .reviews-criterion {
-  display: flex;
-  align-items: center;
   gap: 12px;
-}
-.property-detail .property-reviews .reviews-criterion__label {
-  min-width: 140px;
-  font-size: 14px;
-  color: #6b7280;
-}
-@media (max-width: 720px) {
-  .property-detail .property-reviews .reviews-criterion__label {
-    min-width: 100px;
-  }
-}
-.property-detail .property-reviews .reviews-criterion__bar {
-  flex: 1;
-  height: 8px;
-  background: rgb(243, 244, 246);
-  border-radius: 4px;
-  overflow: hidden;
-}
-.property-detail .property-reviews .reviews-criterion__fill {
-  height: 100%;
-  background: #307875;
-  border-radius: 4px;
-  transition: width 0.3s ease;
-}
-.property-detail .property-reviews .reviews-criterion__value {
-  min-width: 30px;
-  text-align: right;
-  font-size: 14px;
-  font-weight: 600;
-}
-.property-detail .property-reviews .reviews-list {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-.property-detail .property-reviews .review-item {
-  padding: 20px;
-  border: 1px solid rgb(243, 244, 246);
-  border-radius: 16px;
   background: #fff;
 }
-.property-detail .property-reviews .review-item__header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
+.property-booking-sidebar .booking-dates .booking-date-picker {
+  width: 100%;
 }
-.property-detail .property-reviews .review-item__author {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.property-booking-sidebar .booking-dates .booking-date-picker .el-range-input {
+  width: 100%;
+  height: 48px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  padding: 0 12px;
+  font-size: 14px;
+  transition: border-color 0.2s ease;
+  color: rgb(19, 22, 22);
 }
-.property-detail .property-reviews .review-item__avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: #307875;
-  color: #fff;
+.property-booking-sidebar .booking-dates .booking-date-picker .el-range-input:focus {
+  border-color: #1890FF;
+}
+.property-booking-sidebar .booking-dates .booking-date-picker .el-range-separator {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
-  font-weight: 600;
-  text-transform: uppercase;
-}
-.property-detail .property-reviews .review-item__meta {
-  display: flex;
-  flex-direction: column;
-}
-.property-detail .property-reviews .review-item__name {
-  font-size: 15px;
-  font-weight: 600;
-}
-.property-detail .property-reviews .review-item__date {
-  font-size: 13px;
   color: #969696;
+  font-weight: 300;
 }
-.property-detail .property-reviews .review-item__rating {
+.property-booking-sidebar .booking-dates .booking-date-picker .el-input__icon {
   display: flex;
   align-items: center;
-  gap: 4px;
-}
-.property-detail .property-reviews .review-item__rating .star-icon {
-  font-size: 20px !important;
-  color: #F78522;
-  font-variation-settings: "FILL" 1;
-}
-.property-detail .property-reviews .review-item__rating-value {
-  font-size: 16px;
-  font-weight: 700;
-}
-.property-detail .property-reviews .review-item__comment {
-  font-size: 15px;
-  line-height: 1.6;
-  color: #4f4f4f;
-}
-.property-detail .property-reviews .reviews-empty {
+  justify-content: center;
   color: #969696;
-  font-size: 15px;
 }
-
-.property-booking-sidebar .booking-dates, .property-booking-sidebar .booking-guests {
-  margin-bottom: 8px;
+.property-booking-sidebar .booking-dates .booking-date-picker .el-input__icon .material-symbols-outlined {
+  font-size: 20px;
 }
-
-.splide.thumb-slider-wrapper {
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.property-gallery .splide__arrow {
-  background: rgb(19, 22, 22) !important;
-  display: none;
-}
-.property-gallery .splide__arrow svg {
-  fill: #fff;
-}
-.property-gallery:hover .splide__arrow {
+.property-booking-sidebar .booking-guests .guests-trigger {
   display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 48px;
+  padding: 0 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+  background: #fff;
+}
+.property-booking-sidebar .booking-guests .guests-trigger:hover {
+  background-color: rgba(0, 0, 0, 0.02);
+  border-color: #1890FF;
+}
+.property-booking-sidebar .booking-guests .guests-trigger .material-symbols-outlined {
+  font-size: 20px;
+  color: #969696;
+}
+.property-booking-sidebar .booking-guests .guests-trigger .guests-placeholder {
+  border: none;
+  background: transparent;
+  font-size: 14px;
+  color: rgb(19, 22, 22);
+  width: 100%;
+  cursor: pointer;
+  outline: none;
+  text-align: left;
+  font-family: inherit;
+}
+.property-booking-sidebar .booking-contact-btn {
+  width: 100%;
+  height: 52px;
+  background-color: #307875;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.3s ease, transform 0.1s active;
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.property-booking-sidebar .booking-contact-btn:hover {
+  background-color: rgb(33.4285714286, 83.5714285714, 81.4821428571);
+}
+.property-booking-sidebar .booking-contact-btn:active {
+  transform: scale(0.98);
 }
 
 /**

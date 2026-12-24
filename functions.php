@@ -70,7 +70,7 @@ function naked_scripts()  {
 	wp_enqueue_style('style.css', get_stylesheet_directory_uri() . '/style.css');
     // стили Element Plus
     wp_enqueue_style('element-plus', get_template_directory_uri() . '/assets/vue_module/cdn/element-plus/index.css', array(), NAKED_VERSION, 'all');
-    wp_enqueue_style('main.min.css', get_stylesheet_directory_uri() . '/dist/css/main.min.css');
+    wp_enqueue_style('main.min.css', get_stylesheet_directory_uri() . '/dist/css/main.min.css', array('element-plus'), filemtime(get_stylesheet_directory() . '/dist/css/main.min.css'));
     
     // Временно подключаем основной CSS с стилями для формы поиска
     //wp_enqueue_style('main-styles.css', get_stylesheet_directory_uri() . '/assets/css/___main.css');
@@ -81,12 +81,12 @@ function naked_scripts()  {
     }
     //wp_enqueue_style('main.css', get_stylesheet_directory_uri() . '/assets/css/main.css');
     /*----End CSS----*/
-    wp_enqueue_script( 'naked-jquery', 'https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js', array( 'jquery' ), NAKED_VERSION, false );
+    wp_enqueue_script( 'jquery' );
 	// Подключаем Vue.js и Vuex после jQuery в header
-    wp_enqueue_script( 'vue-js', get_template_directory_uri() . '/assets/vue_module/cdn/vue.global.min.js', array( 'naked-jquery' ), NAKED_VERSION, false );
+    wp_enqueue_script( 'vue-js', get_template_directory_uri() . '/assets/vue_module/cdn/vue.global.min.js', array( 'jquery' ), NAKED_VERSION, false );
     wp_enqueue_script( 'vuex-js', get_template_directory_uri() . '/assets/vue_module/cdn/vuex.global.min.js', array( 'vue-js' ), NAKED_VERSION, false );
         // add theme scripts vue
-	wp_enqueue_script( 'vue-build', get_template_directory_uri() . '/assets/vue_module/dish/appVueBuild.js', array('vue-js', 'vuex-js'), NAKED_VERSION, true );
+	wp_enqueue_script( 'vue-build', get_template_directory_uri() . '/assets/vue_module/dish/appVueBuild.js', array('vue-js', 'vuex-js'), filemtime(get_template_directory() . '/assets/vue_module/dish/appVueBuild.js'), true );
     // add theme scripts
     wp_enqueue_script( 'naked', get_template_directory_uri() . '/js/site.js', array(), NAKED_VERSION, true );
 
@@ -109,7 +109,7 @@ function naked_scripts()  {
 add_action( 'wp_enqueue_scripts', 'naked_scripts' ); // Register this fxn and allow Wordpress to call it automatcally in the header
 
 // Подключаем отдельный аякс для рубрики;
-add_action('wp_enqueue_scripts', 'enqueue_ajax_pagination_scripts');
+// The archive uses native WordPress pagination links; no AJAX load_posts handler is registered.
 
 function enqueue_ajax_pagination_scripts() {
     wp_enqueue_script('ajax-pagination', get_template_directory_uri() . '/js/ajax-pagination.js', array('jquery'), null, true);

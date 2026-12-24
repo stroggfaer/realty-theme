@@ -621,7 +621,7 @@ function my_cabinet_dialog_view_page( $thread_id ) {
                                     <label for="edit-booking-status">Статус:</label>
                                     <select id="edit-booking-status" name="booking_status">
                                         <?php foreach ( $booking_statuses as $status_key => $status_data ) : ?>
-                                            <?php if ( in_array( $status_key, array( 'pending', 'new' ), true ) ) continue; ?>
+                                            <?php if ( ! realty_booking_transition_allowed( $booking_status, $status_key ) ) continue; ?>
                                             <option value="<?php echo esc_attr( $status_key ); ?>" <?php selected( $booking_status, $status_key ); ?>>
                                                 <?php echo esc_html( $status_data['label'] ); ?>
                                             </option>

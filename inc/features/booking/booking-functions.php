@@ -15,6 +15,87 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
+/** Validate an exact calendar date in the site's timezone. */
+function realty_booking_valid_date( $value ) {
+    if ( ! is_string( $value ) || ! preg_match( '/^\d{4}-\d{2}-\d{2}$/D', $value ) ) {
+        return false;
+    }
+    $date = DateTimeImmutable::createFromFormat( '!Y-m-d', $value, wp_timezone() );
+    return $date && $date->format( 'Y-m-d' ) === $value;
+}
+
+/** Validate a booking against configured guest bounds and property capacity. */
+function realty_validate_booking_parameters( $property_id, $checkin, $checkout, $raw_guests, $allow_past = false ) {
+    if ( ! realty_booking_valid_date( $checkin ) || ! realty_booking_valid_date( $checkout ) || $checkin >= $checkout ) {
+        return new WP_Error( 'invalid_dates', 'Укажите корректные даты заезда и выезда.' );
+    }
+    if ( ! $allow_past && $checkin < current_time( 'Y-m-d' ) ) {
+        return new WP_Error( 'past_checkin', 'Дата заезда не может быть в прошлом.' );
+    }
+    $guests = is_string( $raw_guests ) ? json_decode( $raw_guests, true ) : $raw_guests;
+    if ( ! is_array( $guests ) ) {
+        return new WP_Error( 'invalid_guests', 'Некорректное количество гостей.' );
+    }
+    $normalized = array();
+    foreach ( realty_get_guest_types_config() as $type ) {
+        if ( empty( $type['enabled'] ) || empty( $type['name'] ) ) { continue; }
+        $name = $type['name'];
+        $value = $guests[ $name ] ?? 0;
+        if ( ! is_scalar( $value ) || filter_var( $value, FILTER_VALIDATE_INT ) === false || $value < (int) ($type['min'] ?? 0) || $value > (int) ($type['max'] ?? 10) ) {
+            return new WP_Error( 'invalid_guests', 'Проверьте количество гостей каждого типа.' );
+        }
+        $normalized[ $name ] = (int) $value;
+    }
+    if ( array_diff_key( $guests, $normalized ) || array_sum( $normalized ) < 1 ) {
+        return new WP_Error( 'invalid_guests', 'Укажите допустимое количество гостей.' );
+    }
+    $capacity = (int) get_post_meta( $property_id, 'guests_count', true );
+    if ( $capacity > 0 && array_sum( $normalized ) > $capacity ) {
+        return new WP_Error( 'capacity_exceeded', 'Количество гостей превышает вместимость объекта.' );
+    }
+    return $normalized;
+}
+
+/** Confirmed stays use a half-open date interval; checkout day is available. */
+function realty_booking_conflict_ids( $property_id, $checkin, $checkout, $exclude_id = 0 ) {
+    $args = array(
+        'post_type' => 'booking_request', 'post_status' => 'publish', 'numberposts' => -1,
+        'fields' => 'ids', 'meta_query' => array(
+            array( 'key' => '_status', 'value' => array( 'confirmed', 'checkin' ), 'compare' => 'IN' ),
+            array( 'key' => '_checkin_date', 'value' => $checkout, 'compare' => '<', 'type' => 'DATE' ),
+            array( 'key' => '_checkout_date', 'value' => $checkin, 'compare' => '>', 'type' => 'DATE' ),
+        ),
+    );
+    if ( $property_id ) { $args['meta_query'][] = array( 'key' => '_property_id', 'value' => $property_id ); }
+    if ( $exclude_id ) { $args['post__not_in'] = array( $exclude_id ); }
+    return get_posts( $args );
+}
+
+/** Serialize booking changes for one property across simultaneous requests. */
+function realty_acquire_booking_lock( $property_id ) {
+    global $wpdb;
+    $lock = 'realty_' . md5( $wpdb->prefix . ':' . $property_id );
+    if ( (int) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $lock, 5 ) ) !== 1 ) {
+        return false;
+    }
+    register_shutdown_function( function() use ( $wpdb, $lock ) {
+        $wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
+    } );
+    return true;
+}
+
+function realty_booking_transition_allowed( $from, $to ) {
+    $transitions = array(
+        'pending' => array( 'new', 'cancelled' ),
+        'new' => array( 'in_progress', 'confirmed', 'cancelled' ),
+        'in_progress' => array( 'confirmed', 'cancelled' ),
+        'confirmed' => array( 'checkin', 'cancelled' ),
+        'checkin' => array( 'completed', 'cancelled' ),
+        'completed' => array(), 'cancelled' => array(),
+    );
+    return isset( $transitions[ $from ] ) && ( $from === $to || in_array( $to, $transitions[ $from ], true ) );
+}
+
 /**
  * Получить или создать booking_request
  * 
@@ -58,10 +139,10 @@ function realty_get_or_create_booking_request( $property_id, $client_id, $owner_
         'post_status'   => 'publish',
         'post_type'     => 'booking_request',
         'post_author'   => $client_id,
-    ) );
+    ), true );
 
-    if ( is_wp_error( $booking_id ) ) {
-        error_log( 'Booking creation error: ' . $booking_id->get_error_message() );
+    if ( is_wp_error( $booking_id ) || ! $booking_id ) {
+        error_log( 'Booking creation error: ' . ( is_wp_error( $booking_id ) ? $booking_id->get_error_message() : 'No booking ID' ) );
         return false;
     }
 
@@ -431,10 +512,10 @@ function realty_create_booking_thread( $property_id, $client_id, $owner_id, $par
         'post_status'   => 'publish',
         'post_type'     => 'booking_request',
         'post_author'   => $client_id,
-    ) );
+    ), true );
 
-    if ( is_wp_error( $booking_id ) ) {
-        error_log( 'Booking thread creation error: ' . $booking_id->get_error_message() );
+    if ( is_wp_error( $booking_id ) || ! $booking_id ) {
+        error_log( 'Booking thread creation error: ' . ( is_wp_error( $booking_id ) ? $booking_id->get_error_message() : 'No booking ID' ) );
         return false;
     }
 

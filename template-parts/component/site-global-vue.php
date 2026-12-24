@@ -17,6 +17,7 @@ $app_data = array(
     'defaultTab'    => 'login',
     'ajaxUrl'       => admin_url( 'admin-ajax.php' ),
     'loginNonce'    => wp_create_nonce( 'my_cabinet_login_nonce' ),
+    'lostPasswordUrl' => wp_lostpassword_url(),
     'redirectUrl'   => esc_url_raw( home_url( wp_unslash( $_SERVER['REQUEST_URI'] ?? '/' ) ) ),
 );
 

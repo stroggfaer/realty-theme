@@ -25,3 +25,6 @@ body {
 // Модуль "Мой кабинет"
 @import "my";
 @import "site/page.scss";
+@import "responsive";
+
+@import "components/form-states";

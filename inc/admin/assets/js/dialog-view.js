@@ -6,6 +6,12 @@
 (function() {
     'use strict';
 
+    function escapeHtml(value) {
+        const node = document.createElement('span');
+        node.textContent = String(value ?? '');
+        return node.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
     document.addEventListener('DOMContentLoaded', async function() {
         const dialogSendBtn = document.getElementById('dialog-send-btn');
         if (dialogSendBtn) {
@@ -40,7 +46,7 @@
             if (result.success) {
                 renderMessages(result.data.messages);
             } else {
-                container.innerHTML = '<div class="error">Ошибка загрузки: ' + result.data.message + '</div>';
+                container.innerHTML = '<div class="error">Ошибка загрузки: ' + escapeHtml(result.data.message) + '</div>';
             }
         } catch (error) {
             console.error('Ошибка сети:', error);
@@ -61,10 +67,10 @@
 
         container.innerHTML = messages.map(msg => {
             return `
-            <div class="message-thread-item ${msg.sender_role}">
-                <div class="message-bubble">${msg.content}</div>
+            <div class="message-thread-item ${msg.sender_role === 'host' ? 'host' : 'client'}">
+                <div class="message-bubble">${escapeHtml(msg.content)}</div>
                 <div class="message-meta">
-                    ${msg.sender_name} • ${msg.date}
+                    ${escapeHtml(msg.sender_name)} • ${escapeHtml(msg.date)}
                 </div>
             </div>
             `;
@@ -330,7 +336,7 @@
         // Создаём элемент уведомления
         const notification = document.createElement('div');
         notification.className = 'booking-notification booking-notification-' + type;
-        notification.innerHTML = '<span class="dashicons dashicons-yes-alt"></span> ' + message;
+        notification.innerHTML = '<span class="dashicons dashicons-yes-alt"></span> ' + escapeHtml(message);
         
         // Вставляем после заголовка
         const pageTitle = document.querySelector('.wp-heading-inline');

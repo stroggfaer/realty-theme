@@ -126,10 +126,6 @@ class PropertyFeature {
         // Гости - суммируем все типы гостей динамически
         $guest_types = get_option('property_guest_types', []);
         
-        // Debug: логируем что происходит
-        error_log('[Property Filter] Guest types from option: ' . print_r($guest_types, true));
-        error_log('[Property Filter] Params received: ' . print_r(array_keys($params), true));
-        
         // Если настройки еще не созданы, используем пустой массив (не хардкод!)
         $total_guests = 0;
         
@@ -139,12 +135,9 @@ class PropertyFeature {
                 if (!empty($guest_name) && !empty($params[$guest_name])) {
                     $guest_value = intval($params[$guest_name]);
                     $total_guests += $guest_value;
-                    error_log("[Property Filter] Adding guest type '{$guest_name}': {$guest_value}");
                 }
             }
         }
-        
-        error_log("[Property Filter] Total guests calculated: {$total_guests}");
         
         if ($total_guests > 0) {
             $meta_query[] = [
@@ -153,15 +146,20 @@ class PropertyFeature {
                 'compare' => '>=',
                 'type' => 'NUMERIC',
             ];
-            error_log("[Property Filter] Meta query added: guests_count >= {$total_guests}");
-        } else {
-            error_log("[Property Filter] No guest filter applied (total_guests = 0)");
         }
 
         if (!empty($meta_query)) {
             $args['meta_query'] = $meta_query;
         }
 
+        $checkin = $params['checkin_date'] ?? '';
+        $checkout = $params['checkout_date'] ?? '';
+        if (realty_booking_valid_date($checkin) && realty_booking_valid_date($checkout) && $checkin < $checkout) {
+            $conflicts = realty_booking_conflict_ids(0, $checkin, $checkout);
+            $args['post__not_in'] = array_values(array_unique(array_filter(array_map(function($id) {
+                return (int) get_post_meta($id, '_property_id', true);
+            }, $conflicts))));
+        }
         // Выполняем запрос
         $query = new WP_Query($args);
 
@@ -181,11 +179,14 @@ class PropertyFeature {
             $args_all = $args;
             $args_all['posts_per_page'] = -1;
             $args_all['paged'] = 1;
+            $args_all['fields'] = 'ids';
+            $args_all['no_found_rows'] = true;
             $query_all = new WP_Query($args_all);
-            
-            // Фильтруем ВСЕ записи
-            $all_filtered = array_filter($query_all->posts, function($post) use ($characteristics) {
-                $saved = get_post_meta($post->ID, 'property_characteristics', true);
+            update_meta_cache('post', $query_all->posts);
+
+            // Filter IDs and load complete posts only for the requested page.
+            $all_filtered = array_filter($query_all->posts, function($post_id) use ($characteristics) {
+                $saved = get_post_meta($post_id, 'property_characteristics', true);
                 
                 if (!is_array($saved) || empty($saved)) {
                     return false;
@@ -210,7 +211,7 @@ class PropertyFeature {
             
             // Применяем пагинацию к отфильтрованным записям
             $offset = ($params['paged'] - 1) * $params['posts_per_page'];
-            $filtered_posts = array_slice($all_filtered, $offset, $params['posts_per_page']);
+            $filtered_posts = array_values(array_filter(array_map('get_post', array_slice($all_filtered, $offset, $params['posts_per_page']))));
         }
 
         // Подготавливаем координаты для карты
@@ -279,11 +280,8 @@ class PropertyFeature {
     public function formatRequestParams(string $context = 'request', array $overrides = []): array
     {
         // 1. Определяем источник данных
-        $source = match (strtolower($context)) {
-            'post'    => $_POST,
-            'get'     => $_GET,
-            default   => $_REQUEST,
-        };
+        $sources = array('post' => $_POST, 'get' => $_GET);
+        $source = $sources[strtolower($context)] ?? $_REQUEST;
 
         $term = get_queried_object();
 
@@ -347,7 +345,7 @@ class PropertyFeature {
         // 4. Даты — простая проверка формата
         foreach (['checkin_date', 'checkout_date'] as $key) {
             $val = $source[$key] ?? $filters[$key];
-            if ($val && preg_match('/^\d{4}-\d{2}-\d{2}$/', $val)) {
+            if (realty_booking_valid_date($val)) {
                 $filters[$key] = sanitize_text_field($val);
             }
         }
@@ -737,7 +735,7 @@ class PropertyFeature {
         $params = $this->formatRequestParams('POST');
 
         $page     = max(1, intval($_POST['page'] ?? 1));
-        $per_page = max(self::$PER_LIMIT, intval($_POST['per_page'] ?? self::$PER_LIMIT));
+        $per_page = min(50, max(1, intval($_POST['per_page'] ?? self::$PER_LIMIT)));
 
         $params['paged']          = $page;
         $params['posts_per_page'] = $per_page;

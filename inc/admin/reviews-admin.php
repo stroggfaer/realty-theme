@@ -180,14 +180,10 @@ function realty_render_review_detail( $review_id ) {
     $host_info = get_userdata( $host_id );
     $host_name = $host_info ? $host_info->display_name : '—';
 
-    $ratings = array(
-        'price_quality' => get_post_meta( $review_id, '_rating_price_quality', true ),
-        'cleanliness'   => get_post_meta( $review_id, '_rating_cleanliness', true ),
-        'location'      => get_post_meta( $review_id, '_rating_location', true ),
-        'comfort'       => get_post_meta( $review_id, '_rating_comfort', true ),
-        'food'          => get_post_meta( $review_id, '_rating_food', true ),
-        'service'       => get_post_meta( $review_id, '_rating_service', true ),
-    );
+    $ratings = array();
+    foreach ( realty_get_review_criteria() as $key => $label ) {
+        $ratings[ $key ] = get_post_meta( $review_id, '_rating_' . $key, true );
+    }
     $overall_meta = get_post_meta( $review_id, '_rating_overall', true );
     $overall = ( $overall_meta !== '' && floatval( $overall_meta ) > 0 ) ? $overall_meta : '—';
 

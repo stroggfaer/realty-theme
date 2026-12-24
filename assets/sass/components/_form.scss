@@ -22,7 +22,7 @@
         height: 40px;
         padding: 0 12px 0 40px;
         border: 1px solid #d0d0d0;
-        border-radius: 8px;
+        border-radius: $radius-control;
         font-size: 14px;
         font-weight: 400;
         color: #333333;
@@ -32,18 +32,18 @@
         line-height: 1.5;
 
         &:hover {
-            border-color: #a0a0a0;
+            border-color: $input-border-hover;
         }
 
         &:focus,
         &.is-focus {
-            border-color: #2c6e6a;
+            border-color: $input-border-focus;
             outline: none;
-            box-shadow: unset !important;
+            box-shadow: unset;
         }
 
         &::placeholder {
-            color: #999999;
+            color: $color-dark-grey;
         }
 
         &[readonly] {
@@ -74,7 +74,7 @@
     // Input стили
     .el-form-item .el-input .el-input__wrapper {
         border: 1px solid #d0d0d0;
-        border-radius: 8px;
+        border-radius: $radius-control;
         font-size: 14px;
         color: #333333;
         background-color: transparent;
@@ -82,17 +82,17 @@
         max-width: 100%;
 
         &:hover {
-            border-color: #a0a0a0;
+            border-color: $input-border-hover;
         }
 
         &:focus,
         &.is-focus {
-            border-color: #2c6e6a;
-            box-shadow: unset !important;
+            border-color: $input-border-focus;
+            box-shadow: unset;
         }
 
         &::placeholder {
-            color: #999999;
+            color: $color-dark-grey;
             font-size: 14px;
         }
 
@@ -105,7 +105,7 @@
     // Textarea стили
     .el-textarea__inner {
         border: 1px solid #d0d0d0;
-        border-radius: 8px;
+        border-radius: $radius-control;
         font-size: 14px;
         color: #333333;
         background-color: #ffffff;
@@ -115,16 +115,16 @@
         box-shadow: none;
         transition: all 0.2s ease;
         &:hover {
-            border-color: #a0a0a0;
+            border-color: $input-border-hover;
         }
         &:focus,
         &.is-focus {
-            border-color: $color-site;
-            box-shadow: unset !important;
+            border-color: $input-border-focus;
+            box-shadow: unset;
         }
 
         &::placeholder {
-            color: #999999;
+            color: $color-dark-grey;
             font-size: 14px;
         }
     }
@@ -181,9 +181,9 @@
         .submit-btn {
             width: 100%;
             height: 48px;
-            background-color: #2c6e6a;
+            background-color: $color-site;
             border: none;
-            border-radius: 8px;
+            border-radius: $radius-control;
             font-size: 15px;
             font-weight: 600;
             color: #ffffff;
@@ -200,8 +200,8 @@
                 font-size: 20px;
             }
 
-            &:hover {
-                background-color: #245c58;
+            &:hover, &:focus-visible {
+                background-color: $color_green_dark;
                 transform: translateY(-1px);
                 box-shadow: 0 4px 12px rgba(44, 110, 106, 0.3);
             }
@@ -283,12 +283,12 @@
     .message-item {
         background: #ffffff;
         border: 1px solid #e0e0e0;
-        border-radius: 8px;
+        border-radius: $radius-control;
         padding: 16px;
         transition: all 0.2s ease;
         
         &:hover {
-            border-color: #2c6e6a;
+            border-color: $input-border-focus;
             box-shadow: 0 2px 8px rgba(44, 110, 106, 0.1);
         }
         
@@ -300,8 +300,8 @@
         // Сообщение от хоста (владельца)
         &.message-from-host {
             background: #f0f7f6;
-            border-color: #2c6e6a;
-            border-left: 3px solid #2c6e6a;
+            border-color: $input-border-focus;
+            border-left: 3px solid $color-site;
         }
         
         // Сообщение от гостя
@@ -326,7 +326,7 @@
             
             .message-date {
                 font-size: 13px;
-                color: #999999;
+                color: $color-dark-grey;
                 white-space: nowrap;
                 margin-left: 12px;
             }
@@ -455,7 +455,7 @@
         .el-date-editor--daterange {
             height: 50px;
             max-width: 230px;
-            box-shadow: unset !important;
+            box-shadow: unset;
             .el-input__wrapper {
                 box-shadow: unset;
             }
@@ -620,11 +620,11 @@ header.site-header {
         font-size: 14px !important;
         color: #333333 !important;
     }
-    &.is-active {
-        box-shadow: 0 0 0 1px #2c6e6a inset !important;
-    }
     &:hover {
-        box-shadow: 0 0 0 1px #a0a0a0 inset !important;
+        box-shadow: 0 0 0 1px $input-border-hover inset !important;
+    }
+    &.is-active, &:focus-within {
+        box-shadow: 0 0 0 1px $input-border-focus inset !important;
     }
 }
 
@@ -837,7 +837,7 @@ header.site-header {
 }
 .el-input-number .el-input-number__decrease:hover:not(.is-disabled),
 .el-input-number .el-input-number__increase:hover:not(.is-disabled) {
-    border-color: $color-site;
+    border-color: $input-border-hover;
     color: $color-site;
 }
 .el-input-number .is-disabled {

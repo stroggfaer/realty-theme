@@ -188,14 +188,10 @@ add_action( 'rest_api_init', 'realty_register_review_api_routes' );
  */
 function realty_create_booking_review_api( $request ) {
     $booking_id = absint( $request->get_param( 'id' ) );
-    $ratings = array(
-        'price_quality' => intval( $request->get_param( 'rating_price_quality' ) ),
-        'cleanliness'   => intval( $request->get_param( 'rating_cleanliness' ) ),
-        'location'      => intval( $request->get_param( 'rating_location' ) ),
-        'comfort'       => intval( $request->get_param( 'rating_comfort' ) ),
-        'food'          => intval( $request->get_param( 'rating_food' ) ),
-        'service'       => intval( $request->get_param( 'rating_service' ) ),
-    );
+    $ratings = array();
+    foreach ( realty_get_review_criteria() as $key => $label ) {
+        $ratings[ $key ] = $request->get_param( 'rating_' . $key );
+    }
 
     $comment = sanitize_textarea_field( $request->get_param( 'comment' ) );
 
@@ -291,7 +287,9 @@ function realty_get_review_criteria() {
         if ( empty( $label ) ) {
             $label = $char->post_title;
         }
-        $dynamic_criteria[ $key ] = $label;
+        if ( $key !== '' && $key !== 'overall' ) {
+            $dynamic_criteria[ $key ] = $label;
+        }
     }
 
     return ! empty( $dynamic_criteria ) ? $dynamic_criteria : $criteria;
@@ -432,14 +430,10 @@ function realty_submit_booking_review_ajax() {
     }
 
     $booking_id = absint( $_POST['booking_id'] ?? 0 );
-    $ratings = array(
-        'price_quality' => intval( $_POST['rating_price_quality'] ?? 0 ),
-        'cleanliness'   => intval( $_POST['rating_cleanliness'] ?? 0 ),
-        'location'      => intval( $_POST['rating_location'] ?? 0 ),
-        'comfort'       => intval( $_POST['rating_comfort'] ?? 0 ),
-        'food'          => intval( $_POST['rating_food'] ?? 0 ),
-        'service'       => intval( $_POST['rating_service'] ?? 0 ),
-    );
+    $ratings = array();
+    foreach ( realty_get_review_criteria() as $key => $label ) {
+        $ratings[ $key ] = $_POST[ 'rating_' . $key ] ?? null;
+    }
     $comment = sanitize_textarea_field( wp_unslash( $_POST['comment'] ?? '' ) );
 
     $result = realty_create_booking_review( $booking_id, array(
@@ -492,6 +486,10 @@ class ReviewService {
             return new WP_Error( 'booking_not_completed', 'Отзыв можно оставить только после завершения бронирования' );
         }
 
+        if ( ! realty_acquire_booking_lock( (int) get_post_meta( $booking_id, '_property_id', true ) ) ) {
+            return new WP_Error( 'review_busy', 'Отзыв обрабатывается. Повторите попытку.' );
+        }
+
         if ( $this->hasBookingReview( $booking_id ) ) {
             return new WP_Error( 'review_already_exists', 'Отзыв по этому бронированию уже существует' );
         }
@@ -501,13 +499,14 @@ class ReviewService {
             return new WP_Error( 'forbidden', 'Вы не можете оставить отзыв за это бронирование' );
         }
 
-        $ratings = $data['ratings'] ?? array();
-        $ratings = array_map( 'intval', $ratings );
-        $criteria = realty_get_review_criteria();
-        foreach ( $criteria as $key => $label ) {
-            if ( empty( $ratings[ $key ] ) || $ratings[ $key ] < 1 || $ratings[ $key ] > 10 ) {
+        $submitted = $data['ratings'] ?? array();
+        $ratings = array();
+        foreach ( realty_get_review_criteria() as $key => $label ) {
+            $value = $submitted[ $key ] ?? null;
+            if ( ! is_scalar( $value ) || filter_var( $value, FILTER_VALIDATE_INT ) === false || $value < 1 || $value > 10 ) {
                 return new WP_Error( 'invalid_rating', 'Необходима оценка по всем параметрам от 1 до 10' );
             }
+            $ratings[ $key ] = (int) $value;
         }
 
         $overall = $this->calculateOverallRating( $ratings );
@@ -524,7 +523,7 @@ class ReviewService {
             'post_title'  => sprintf( 'Отзыв по бронированию #%d', $booking_id ),
             'post_author' => $current_user_id,
             'post_content'=> sanitize_textarea_field( $data['comment'] ?? '' ),
-        ) );
+        ), true );
 
         if ( is_wp_error( $review_id ) ) {
             return $review_id;
@@ -533,12 +532,9 @@ class ReviewService {
         update_post_meta( $review_id, '_booking_id', $booking_id );
         update_post_meta( $review_id, '_property_id', $property_id );
         update_post_meta( $review_id, '_host_id', $host_id );
-        update_post_meta( $review_id, '_rating_price_quality', $ratings['price_quality'] );
-        update_post_meta( $review_id, '_rating_cleanliness', $ratings['cleanliness'] );
-        update_post_meta( $review_id, '_rating_location', $ratings['location'] );
-        update_post_meta( $review_id, '_rating_comfort', $ratings['comfort'] );
-        update_post_meta( $review_id, '_rating_food', $ratings['food'] );
-        update_post_meta( $review_id, '_rating_service', $ratings['service'] );
+        foreach ( $ratings as $key => $value ) {
+            update_post_meta( $review_id, '_rating_' . $key, $value );
+        }
         update_post_meta( $review_id, '_rating_overall', $overall );
         update_post_meta( $review_id, '_review_status', 'published' );
 

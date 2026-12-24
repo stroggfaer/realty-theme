@@ -8,7 +8,8 @@
 //<button class="button__com danger full">Удалить (на всю ширину)</button>
 //<a href="#" class="button__com link">Просто ссылка</a>
 .button__com {
-  text-wrap-mode: nowrap;
+  white-space: normal;
+  text-align: center;
   box-sizing: border-box;
   // Базовые стили — от них всё отталкивается
   display: inline-flex;
@@ -16,7 +17,7 @@
   justify-content: center;
   gap: 0.5em;
   border: none;
-  border-radius: 8px;
+  border-radius: $radius-control;
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
@@ -42,9 +43,9 @@
 
   // Hover / Focus / Active — общие для всех
   &:hover,
-  &:focus-visible {
+  &:focus-visible,
+  &:active {
     background: $color_green_dark;
-    opacity: 1;
     color: white;
   }
   &:active {
@@ -55,7 +56,7 @@
   &.sm {
     font-size: 12px;
     padding: 8px 10px;
-    min-height: 38px;
+    min-height: 36px;
     min-width: auto;
   }
 
@@ -68,9 +69,9 @@
 
   &.lg {
     font-size: 16px;
-    padding: 15px 40px;
-    min-height: 56px;
-    border-radius: 14px;
+    padding: 12px 24px;
+    min-height: 48px;
+    border-radius: $radius-control;
   }
 
   // ──────────────── ВАРИАНТЫ ОФОРМЛЕНИЯ ────────────────
@@ -80,19 +81,24 @@
 
   // Светлый акцентный вариант
   &.light {
-    background: $color_green-light;
-    opacity: 1;
+    background: $color-primary-light;
+    color: $color_green_dark;
+    &:hover, &:focus-visible, &:active {
+      background: $color-green-light;
+      color: $color_green_dark;
+    }
   }
 
   // Второстепенная / серая
   &.secondary {
-    background: $color_grey_normal;
+    background: $color-medium-grey;
     color: $color-black;
     border: 1px solid $input-border;
 
-    &:hover, &:active  {
-      background: #f0f0f0;
-      border-color: #ccc;
+    &:hover, &:focus-visible, &:active {
+      background: $color-medium-grey-3;
+      border-color: $input-border-hover;
+      color: $color-black;
     }
   }
 
@@ -101,20 +107,20 @@
     background: transparent ;
     color: $color_green_dark;
     border: 1px solid $color_green_dark;
-    &:hover, &:active {
-      color: $color-white;
+    &:hover, &:focus-visible, &:active {
+      color: $color_green_dark;
       border-color: $color_green_dark;
-      background-color: $color_green_dark;
+      background-color: $color-primary-light;
     }
   }
 
   // Опасная / красная
   &.danger {
-    background: #c41e3a;
+    background: $color-red;
     color: white;
 
-    &:hover { background: #b01b33; }
-    &:active { background: #9c182e; }
+    &:hover, &:focus-visible { background: $color-danger-hover; color: $color-white; }
+    &:active { background: $color-danger-active; color: $color-white; }
   }
 
   // Текстовая кнопка (без фона)
@@ -125,8 +131,9 @@
     min-width: auto;
     text-decoration: none !important;
     border: none !important;
-    &:hover {
-      opacity: 0.6;
+    &:hover, &:focus-visible, &:active {
+      background: $color-primary-light;
+      color: $color_green_dark;
     }
   }
 

@@ -293,6 +293,10 @@ function realty_get_property_characteristics_apiOld($request) {
 function realty_get_property_characteristics_api($request) {
     // Получаем ID из URL
     $property_id = absint($request->get_param('id'));
+    $property = get_post($property_id);
+    if (!$property || $property->post_type !== 'property' || ($property->post_status !== 'publish' && !current_user_can('edit_post', $property_id))) {
+        return new WP_Error('not_found', 'Объект не найден.', ['status' => 404]);
+    }
     // Собираем все параметры из GET запроса
     $options = [
         'type'        => $request->get_param('type') ?: 'flat',
@@ -301,7 +305,7 @@ function realty_get_property_characteristics_api($request) {
         'system_temp' => $request->get_param('system_temp'),
         'last_count'  => $request->get_param('last_count') ? absint($request->get_param('last_count')) : 0,
         'page'        => $request->get_param('page') ? absint($request->get_param('page')) : 1,
-        'per_page'    => $request->get_param('per_page') ? absint($request->get_param('per_page')) : 20,
+        'per_page'    => min(100, max(1, absint($request->get_param('per_page') ?: 20))),
     ];
 
     // Вызываем логику

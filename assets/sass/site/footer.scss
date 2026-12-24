@@ -13,6 +13,10 @@
     align-items: center;
     justify-content: space-between;
     gap: 16px;
+    @media screen and (max-width: $media-sm) {
+      flex-direction: column;
+      text-align: center;
+    }
   }
   .footer__copyright {
     font-size: 14px;
@@ -31,7 +35,7 @@
     justify-content: center;
     width: 24px;
     height: 24px;
-    color: $color-light-grey;
+    color: $color-dark-grey;
     text-decoration: none;
     transition: color 0.2s;
   }
@@ -41,8 +45,8 @@
   }
 
   /* Дополнительно: улучшаем доступность */
-  footer a:focus {
-    outline: 2px solid $color-blue;
+  a:focus-visible {
+    outline: 2px solid $input-border-focus;
     outline-offset: 2px;
   }
 }

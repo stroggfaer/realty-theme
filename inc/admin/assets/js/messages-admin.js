@@ -6,6 +6,12 @@
 (function() {
     'use strict';
 
+    function escapeHtml(value) {
+        const node = document.createElement('span');
+        node.textContent = String(value ?? '');
+        return node.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
     let allDialogs = [];
 
     // Загрузка диалогов при загрузке страницы
@@ -105,13 +111,13 @@
                 const errorMsg = result.data?.message || 'Неизвестная ошибка';
                 console.error('Ошибка загрузки диалогов:', errorMsg);
                 if (messagesList) {
-                    messagesList.innerHTML = `<tr><td colspan="6" class="error">Ошибка: ${errorMsg}</td></tr>`;
+                    messagesList.innerHTML = `<tr><td colspan="6" class="error">Ошибка: ${escapeHtml(errorMsg)}</td></tr>`;
                 }
             }
         } catch (error) {
             console.error('Ошибка при загрузке диалогов:', error);
             if (messagesList) {
-                messagesList.innerHTML = `<tr><td colspan="6" class="error">Ошибка сети: ${error.message}</td></tr>`;
+                messagesList.innerHTML = `<tr><td colspan="6" class="error">Ошибка сети: ${escapeHtml(error.message)}</td></tr>`;
             }
         }
     }
@@ -147,27 +153,27 @@
             const newMessageBadge = hasUnread ? `<span class="new-message-badge">!Новое</span>` : '';
             
             return `
-            <tr data-thread-id="${dialog.thread_id}" class="${rowClass}">
+            <tr data-thread-id="${escapeHtml(dialog.thread_id)}" class="${rowClass}">
                 <td class="col-id">
-                    ${dialog.booking_id}
+                    ${Number(dialog.booking_id)}
                     ${newMessageBadge}
                 </td>
                 <td class="col-login">
-                    <a href="${window.location.pathname}?page=booking-messages&view=dialog&thread_id=${dialog.thread_id}" class="login-link">
-                        ${dialog.client_login}
+                    <a href="${window.location.pathname}?page=booking-messages&view=dialog&thread_id=${encodeURIComponent(dialog.thread_id)}" class="login-link">
+                        ${escapeHtml(dialog.client_login)}
                     </a>
                 </td>
-                <td class="col-property">${dialog.property_title}</td>
+                <td class="col-property">${escapeHtml(dialog.property_title)}</td>
                 <td class="col-dates">
                     ${dialog.checkin_date ? new Date(dialog.checkin_date).toLocaleDateString('ru-RU') : '—'} / 
                     ${dialog.checkout_date ? new Date(dialog.checkout_date).toLocaleDateString('ru-RU') : '—'}
                 </td>
-                <td class="col-guests">${dialog.guests_text || '—'}</td>
-                <td class="col-status"><span class="status-badge ${statusClass}">${statusLabel}</span></td>
-                <td class="col-date">${dialog.created_date}</td>
+                <td class="col-guests">${escapeHtml(dialog.guests_text || '—')}</td>
+                <td class="col-status"><span class="status-badge ${escapeHtml(statusClass)}">${escapeHtml(statusLabel)}</span></td>
+                <td class="col-date">${escapeHtml(dialog.created_date)}</td>
                 <td class="col-actions">
-                    <a href="${window.location.pathname}?page=booking-messages&view=dialog&thread_id=${dialog.thread_id}" class="action-link action-view">Просмотр</a> | 
-                    <a href="#" class="action-link action-delete" onclick="deleteBooking(${dialog.booking_id}, event); return false;">Удалить</a>
+                    <a href="${window.location.pathname}?page=booking-messages&view=dialog&thread_id=${encodeURIComponent(dialog.thread_id)}" class="action-link action-view">Просмотр</a> |
+                    <a href="#" class="action-link action-delete" onclick="deleteBooking(${Number(dialog.booking_id)}, event); return false;">Удалить</a>
                 </td>
             </tr>
             `;

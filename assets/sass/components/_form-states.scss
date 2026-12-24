@@ -1,0 +1,88 @@
+// Form controls: one inset border, with focus and validation taking precedence.
+.el-input:not(.is-disabled) > .el-input__wrapper,
+.el-select__wrapper:not(.is-disabled),
+.el-textarea:not(.is-disabled) > .el-textarea__inner,
+.el-date-editor.el-range-editor:not(.is-disabled),
+.el-input-tag__wrapper:not(.is-disabled) {
+  &:hover {
+    border-color: transparent !important;
+    box-shadow: 0 0 0 1px $input-border-hover inset !important;
+  }
+  &:focus, &:focus-within, &.is-focus, &.is-focused, &.is-active {
+    border-color: transparent !important;
+    box-shadow: 0 0 0 1px $input-border-focus inset !important;
+  }
+}
+
+.el-form-item.is-error {
+  .el-input:not(.is-disabled) > .el-input__wrapper,
+  .el-select__wrapper:not(.is-disabled),
+  .el-textarea:not(.is-disabled) > .el-textarea__inner,
+  .el-date-editor.el-range-editor:not(.is-disabled),
+  .el-input-tag__wrapper:not(.is-disabled) {
+    &, &:hover, &:focus, &:focus-within, &.is-focus, &.is-focused, &.is-active {
+      border-color: transparent !important;
+      box-shadow: 0 0 0 1px var(--ui-color-danger) inset !important;
+    }
+  }
+}
+
+// A portable focus indicator for keyboard-operated options and buttons.
+.el-checkbox:focus-within .el-checkbox__inner,
+.el-radio:focus-within .el-radio__inner,
+.el-input-number__increase:focus-visible,
+.el-input-number__decrease:focus-visible,
+.button__com:focus-visible,
+.el-button:focus-visible {
+  outline: 2px solid $input-border-focus;
+  outline-offset: 2px;
+}
+
+// Поисковая форма: сохраняем цельный контур при наведении на отдельные поля.
+.main-search-form-container .home-filter {
+  .el-input:not(.is-disabled) > .el-input__wrapper:hover:not(:focus-within):not(.is-focus),
+  .el-date-editor.el-range-editor:not(.is-disabled):hover:not(:focus-within):not(.is-active):not(.is-focus):not(.is-focused),
+  .guests-group .input-with-icon:hover:not(:focus-within):not([aria-expanded="true"]) {
+    box-shadow: none !important;
+  }
+
+  .guests-group .input-with-icon {
+    border-radius: 8px;
+    &:focus-within, &[aria-expanded="true"] {
+      box-shadow: 0 0 0 1px $input-border-focus inset !important;
+    }
+  }
+}
+
+// The guest counter uses standalone circular controls and a borderless value.
+.el-input-number .el-input:not(.is-disabled) > .el-input__wrapper {
+  &, &:hover, &:focus-within, &.is-focus { box-shadow: none !important; }
+}
+.el-input-number .el-input:not(.is-disabled) > .el-input__wrapper:focus-within {
+  outline: 1px solid $input-border-focus;
+  outline-offset: 2px;
+}
+
+// Native fields used by the legacy filters and standalone forms.
+.from-input__com .input__com:not(.guests-placeholder):not(:disabled),
+.input-group__com .input__com:not(.guests-placeholder):not(:disabled),
+.property-filter-form .filter-group > input:not(:disabled),
+.property-filter-form .filter-group > select:not(:disabled) {
+  &:hover {
+    border-color: transparent;
+    box-shadow: 0 0 0 1px $input-border-hover inset !important;
+  }
+  &:focus {
+    border-color: transparent;
+    outline: none;
+    box-shadow: 0 0 0 1px $input-border-focus inset !important;
+  }
+}
+
+// Matching keyboard focus for custom navigation and account actions.
+a[href]:focus-visible,
+button:not(:disabled):focus-visible,
+.my-action-btn:focus-visible {
+  outline: 2px solid $input-border-focus;
+  outline-offset: 2px;
+}

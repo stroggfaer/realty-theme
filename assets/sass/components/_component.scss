@@ -8,7 +8,8 @@
 //<button class="button__com danger full">Удалить (на всю ширину)</button>
 //<a href="#" class="button__com link">Просто ссылка</a>
 .button__com {
-  text-wrap-mode: nowrap;
+  white-space: normal;
+  text-align: center;
   box-sizing: border-box;
   // Базовые стили — от них всё отталкивается
   display: inline-flex;
@@ -16,7 +17,7 @@
   justify-content: center;
   gap: 0.5em;
   border: none;
-  border-radius: 8px;
+  border-radius: $radius-control;
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
@@ -42,9 +43,9 @@
 
   // Hover / Focus / Active — общие для всех
   &:hover,
-  &:focus-visible {
+  &:focus-visible,
+  &:active {
     background: $color_green_dark;
-    opacity: 1;
     color: white;
   }
   &:active {
@@ -55,7 +56,7 @@
   &.sm {
     font-size: 12px;
     padding: 8px 10px;
-    min-height: 38px;
+    min-height: 36px;
     min-width: auto;
   }
 
@@ -68,9 +69,9 @@
 
   &.lg {
     font-size: 16px;
-    padding: 15px 40px;
-    min-height: 56px;
-    border-radius: 14px;
+    padding: 12px 24px;
+    min-height: 48px;
+    border-radius: $radius-control;
   }
 
   // ──────────────── ВАРИАНТЫ ОФОРМЛЕНИЯ ────────────────
@@ -80,19 +81,24 @@
 
   // Светлый акцентный вариант
   &.light {
-    background: $color_green-light;
-    opacity: 1;
+    background: $color-primary-light;
+    color: $color_green_dark;
+    &:hover, &:focus-visible, &:active {
+      background: $color-green-light;
+      color: $color_green_dark;
+    }
   }
 
   // Второстепенная / серая
   &.secondary {
-    background: $color_grey_normal;
+    background: $color-medium-grey;
     color: $color-black;
     border: 1px solid $input-border;
 
-    &:hover, &:active  {
-      background: #f0f0f0;
-      border-color: #ccc;
+    &:hover, &:focus-visible, &:active {
+      background: $color-medium-grey-3;
+      border-color: $input-border-hover;
+      color: $color-black;
     }
   }
 
@@ -101,20 +107,20 @@
     background: transparent ;
     color: $color_green_dark;
     border: 1px solid $color_green_dark;
-    &:hover, &:active {
-      color: $color-white;
+    &:hover, &:focus-visible, &:active {
+      color: $color_green_dark;
       border-color: $color_green_dark;
-      background-color: $color_green_dark;
+      background-color: $color-primary-light;
     }
   }
 
   // Опасная / красная
   &.danger {
-    background: #c41e3a;
+    background: $color-red;
     color: white;
 
-    &:hover { background: #b01b33; }
-    &:active { background: #9c182e; }
+    &:hover, &:focus-visible { background: $color-danger-hover; color: $color-white; }
+    &:active { background: $color-danger-active; color: $color-white; }
   }
 
   // Текстовая кнопка (без фона)
@@ -125,8 +131,9 @@
     min-width: auto;
     text-decoration: none !important;
     border: none !important;
-    &:hover {
-      opacity: 0.6;
+    &:hover, &:focus-visible, &:active {
+      background: $color-primary-light;
+      color: $color_green_dark;
     }
   }
 
@@ -151,12 +158,25 @@
      justify-content: space-between;
      align-items: center;
      margin-bottom: 32px;
+     @media screen and (max-width: $media-sm) {
+       flex-direction: column;
+       gap: 12px;
+       align-items: flex-start;
+     }
   }
 }
 .properties-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 24px;
+  @media screen and (max-width: $media-md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media screen and (max-width: $media-sm) {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 12px;
+  }
 }
 // Тизер;
 .property-card {
@@ -215,8 +235,6 @@
        .map-location {
          &.active {
            .material-symbols-outlined {
-             //color: #fff;
-             //font-variation-settings: 'FILL' 1;
            }
          }
        }
@@ -246,6 +264,30 @@
      flex-direction: column;
      padding: 14px;
      height: 120px;
+  }
+  @media screen and (max-width: $media-sm) {
+    .property-thumbnail {
+      height: 200px;
+    }
+    .property-content {
+      height: auto;
+      min-height: 100px;
+      padding: 12px;
+    }
+    .property-meta .property-address {
+      font-size: 11px;
+      line-height: 16px;
+    }
+    .entry-header .entry-title a {
+      font-size: 14px;
+      // На мобилке переносим заголовок вместо обрезки многоточием
+      white-space: normal;
+      overflow-wrap: anywhere;
+      display: block;
+    }
+    .property-meta .property-price {
+      font-size: 14px;
+    }
   }
   .entry-header {
     display: flex;
@@ -380,6 +422,11 @@
 .chip-container {
   display: flex;
   gap: 12px;
+  flex-wrap: wrap;
+
+  @media screen and (max-width: $media-sm) {
+    gap: 8px;
+  }
 }
 
 .chip__com {
@@ -426,11 +473,24 @@
   width: 100%;
   max-width: 1168px;
   margin: 0 auto;
+  @media screen and (max-width: $media-md) {
+    flex-direction: column;
+    padding: 24px;
+    gap: 24px;
+  }
+  @media screen and (max-width: $media-sm) {
+    padding: 16px;
+    gap: 16px;
+    border-radius: 16px;
+  }
   .map-card__com-content {
     flex: 1;
     display: flex;
     flex-direction: column;
     gap: 16px;
+    @media screen and (max-width: $media-md) {
+      width: 100%;
+    }
   }
 
   .map-card__com-title {
@@ -438,6 +498,9 @@
     font-weight: 700;
     color: #1a1a1a;
     margin: 0;
+    @media screen and (max-width: $media-sm) {
+      font-size: 24px;
+    }
   }
 
   .map-card__com-description {
@@ -446,10 +509,16 @@
     color: #717171;
     margin: 0;
     margin-bottom: 8px;
+    @media screen and (max-width: $media-sm) {
+      font-size: 14px;
+    }
   }
 
   .button__com {
     max-width: 260px;
+    @media screen and (max-width: $media-md) {
+      max-width: 100%;
+    }
   }
   .map-card__com-image-wrapper {
     flex: 1;
@@ -464,6 +533,10 @@
     box-shadow: 0 10px 30px rgba(0,0,0,0.05);
     height: 250px;
     position: relative;
+    @media screen and (max-width: $media-md) {
+      width: 100%;
+      height: 200px;
+    }
     .point {
        position: absolute;
        inset: 0px;
@@ -492,7 +565,6 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    // Если нужно добавить легкий зум как на макете
     transform: scale(1.1);
   }
 }
@@ -525,7 +597,7 @@
       color: $color-site;
     }
   }
-  @media (max-width: 768px) {
+  @media screen and (max-width: $media-xs) {
     grid-template-columns: 1fr;
   }
 }
@@ -566,8 +638,11 @@
       font-weight: 400;
     }
   }
-  @media (max-width: 768px) {
+  @media screen and (max-width: $media-xs) {
     width: calc(50% - 10px);
+  }
+  @media screen and (max-width: $media-sm) {
+    width: 100%;
   }
 }
 .material-symbols-outlined {
@@ -587,4 +662,3 @@
     transform: translateY(-50%) rotate(-45deg);
   }
 }
-

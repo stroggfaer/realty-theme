@@ -3,7 +3,7 @@
   width: 100%;
   margin-left: auto;
   margin-right: auto;
-  box-sizing: content-box;
+  box-sizing: border-box;
   padding: 0px 15px;
 }
 .img {
@@ -114,9 +114,20 @@ a {
   .actions {
     display: flex;
   }
-  @media only screen and (max-width: $media_md) {}
-  @media only screen and (max-width: $media-xs) {}
-  @media only screen and (max-width: $media-sm) {}
+  @media only screen and (max-width: $media_lg) {
+    .main-navigation {
+      display: none;
+    }
+  }
+  @media only screen and (max-width: $media-sm) {
+    padding: 10px 0px;
+    .col-flex {
+      flex-wrap: wrap;
+    }
+    .site-branding {
+      width: auto;
+    }
+  }
 }
 
 /*Logo*/
@@ -163,6 +174,9 @@ a {
      gap: 40px;
      margin: 0px;
      padding: 0px;
+     @media screen and (max-width: $media_lg) {
+       gap: 20px;
+     }
    }
    .page_item {
      &.current_page_item a {
@@ -184,6 +198,12 @@ a {
     min-width: 320px;
     max-width: 320px;
     flex: 0 0 320px;
+    @media screen and (max-width: $media-md) {
+      width: 100%;
+      min-width: 100%;
+      max-width: 100%;
+      flex: 0 0 100%;
+    }
     padding: 10px 0px;
     margin: 15px 0;
     .content_aside {
@@ -225,7 +245,7 @@ a {
       margin-top: 20px;
     }
   }
-  @media only screen and (max-width: $media_md) {
+  @media only screen and (max-width: $media-md) {
     flex-direction: column;
     gap: 10px;
     .sidebar {
@@ -240,7 +260,7 @@ a {
       }
     }
   }
-  @media only screen and (max-width: $media_sm) {
+  @media only screen and (max-width: $media-sm) {
     .sidebar {
       margin-top: 0px;
       margin-bottom: 0px;
@@ -253,7 +273,7 @@ h2.section-title {
   font-size: 30px;
   line-height: 36px;
   color: #000000;
-  @media only screen and (max-width: $media_mobile) {
+  @media only screen and (max-width: $media-mobile) {
     font-size: 24px;
     line-height: 130%;
     &:after {
@@ -282,7 +302,7 @@ h2.section-title {
       color: #B8B8B8;
       margin-left: 15px;
     }
-    @media only screen and (max-width: $media_md) {
+    @media only screen and (max-width: $media-md) {
       font-size: 26px;
       &:after {
         height: 6px;

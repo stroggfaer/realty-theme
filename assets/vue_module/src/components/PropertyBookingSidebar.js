@@ -225,7 +225,7 @@ export default {
     async function handleContactHost() {
       const isLoggedIn = window.RealtyData?.isLoggedIn || false;
       if (!isLoggedIn) {
-        $('.js-modal-auth').trigger('click');
+        window.jQuery('.js-modal-auth').trigger('click');
         return;
       }
 
@@ -241,10 +241,12 @@ export default {
         return;
       }
 
-      // Валидация гостей (хотя бы 1 взрослый)
-      const adultsCount = guestValues.value['adults'] || 0;
-      if (adultsCount < 1) {
-        alert('Должен быть хотя бы 1 взрослый гость');
+      const totalGuests = Object.values(guestValues.value).reduce((total, value) => total + Number(value || 0), 0);
+      if (totalGuests < 1 || guestsConfig.value.some(guest => {
+        const value = Number(guestValues.value[guest.name] || 0);
+        return !Number.isInteger(value) || value < Number(guest.min ?? 0) || value > Number(guest.max ?? 10);
+      })) {
+        alert('Проверьте количество гостей');
         return;
       }
 

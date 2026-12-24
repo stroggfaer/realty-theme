@@ -19,6 +19,7 @@ $app_data = array(
     'defaultTab'    => $default_tab,
     'ajaxUrl'       => admin_url( 'admin-ajax.php' ),
     'loginNonce'    => wp_create_nonce( 'my_cabinet_login_nonce' ),
+    'lostPasswordUrl' => wp_lostpassword_url(),
     'registerNonce' => wp_create_nonce( 'my_cabinet_register_nonce' ),
     'redirectUrl'   => home_url( '/my/dashboard/' ),
 );

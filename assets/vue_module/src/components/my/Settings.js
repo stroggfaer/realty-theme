@@ -122,7 +122,7 @@ export default {
               <el-input
                 v-model="passwordForm.new_password"
                 type="password"
-                placeholder="Минимум 6 символов"
+                placeholder="Минимум 8 символов"
                 size="large"
                 show-password
                 :disabled="passwordLoading"
@@ -200,7 +200,7 @@ export default {
       ],
       new_password: [
         { required: true, message: 'Введите новый пароль', trigger: 'blur' },
-        { min: 6, message: 'Минимум 6 символов', trigger: 'blur' },
+        { min: 8, message: 'Минимум 8 символов', trigger: 'blur' },
       ],
       password_confirm: [
         { required: true, message: 'Повторите новый пароль', trigger: 'blur' },

@@ -41,7 +41,7 @@ export default {
         <template #label>
           <span class="auth-form__label-row">
             <span>Пароль</span>
-            <a href="#" class="auth-form__forgot" @click.prevent="showForgot = true">Забыли пароль?</a>
+            <a :href="appData.lostPasswordUrl" class="auth-form__forgot">Забыли пароль?</a>
           </span>
         </template>
         <el-input
@@ -100,7 +100,6 @@ export default {
     const loginLoading = ref(false);
     const loginError = ref('');
     const loginFormRef = ref(null);
-    const showForgot = ref(false);
 
     const loginRules = {
       email: [
@@ -169,7 +168,6 @@ export default {
       loginError,
       loginFormRef,
       loginRules,
-      showForgot,
       submitLogin,
       handleRegisterClick,
     };

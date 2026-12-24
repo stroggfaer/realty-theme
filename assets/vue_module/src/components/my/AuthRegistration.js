@@ -34,7 +34,7 @@ export default {
         <el-input
           v-model="registerForm.password"
           type="password"
-          placeholder="Минимум 6 символов"
+          placeholder="Минимум 8 символов"
           size="large"
           show-password
           :disabled="registerLoading"
@@ -111,7 +111,7 @@ export default {
       ],
       password: [
         { required: true, message: 'Введите пароль', trigger: 'blur' },
-        { min: 6, message: 'Минимум 6 символов', trigger: 'blur' },
+        { min: 8, message: 'Минимум 8 символов', trigger: 'blur' },
       ],
       passwordConfirm: [
         { required: true, message: 'Повторите пароль', trigger: 'blur' },
@@ -162,6 +162,8 @@ export default {
           const result = await doAjaxRegister({
             email: registerForm.email,
             password: registerForm.password,
+            password_confirm: registerForm.passwordConfirm,
+            consent_agreed: registerForm.consentAgreed,
           });
 
           if (result.success) {

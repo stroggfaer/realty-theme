@@ -3,18 +3,23 @@
 // ============================================================================
 :root {
   --el-color-primary: #{$color_green};
+  --el-color-danger: #{$color-red};
   --ui-color-primary: #{$color_green};
   --ui-color-primary-dark: #{$color_green_dark};
   --ui-color-danger: #{$color_red};
-  --ui-color-danger-hover: #{$color-red-btn};
+  --ui-color-danger-hover: #{$color-danger-hover};
   --ui-color-surface: #{$color-white};
   --ui-color-border: #{$input-border};
-  --ui-color-border-hover: #{$color_green};
+  --ui-color-border-hover: #{$input-border-hover};
+  --ui-color-border-focus: #{$input-border-focus};
   --ui-color-text: #{$color-black};
   --ui-color-text-muted: #{$color-black-lite};
   --ui-color-placeholder: #{$color-dark-grey};
   --ui-color-disabled: #{$color-medium-grey-3};
-  --ui-border-radius: 8px;
+  --ui-border-radius: #{$radius-control};
+  --radius-xl: #{$radius-large};
+  --shadow-btn: #{$shadow-action};
+  --shadow-card: #{$shadow-card};
   --ui-border-radius-pill: 50px;
   --ui-font-size-base: 14px;
   --ui-font-size-small: 13px;
@@ -29,26 +34,26 @@
 
   --el-checkbox-checked-bg-color: var(--ui-color-primary);
   --el-checkbox-checked-input-border-color: var(--ui-color-primary);
-  --el-checkbox-input-border-color-hover: var(--ui-color-primary);
+  --el-checkbox-input-border-color-hover: var(--ui-color-border-hover);
   --el-checkbox-text-color: var(--ui-color-text);
   --el-checkbox-font-size: var(--ui-font-size-base);
 
   --el-radio-checked-bg-color: var(--ui-color-primary);
   --el-radio-checked-input-border-color: var(--ui-color-primary);
-  --el-radio-input-border-color-hover: var(--ui-color-primary);
+  --el-radio-input-border-color-hover: var(--ui-color-border-hover);
   --el-radio-text-color: var(--ui-color-text);
   --el-radio-font-size: var(--ui-font-size-base);
 
   --el-input-border-color: var(--ui-color-border);
   --el-input-hover-border-color: var(--ui-color-border-hover);
-  --el-input-focus-border-color: var(--ui-color-border-hover);
+  --el-input-focus-border-color: var(--ui-color-border-focus);
   --el-input-bg-color: var(--ui-color-surface);
   --el-input-text-color: var(--ui-color-text);
   --el-input-placeholder-color: var(--ui-color-placeholder);
   --el-input-border-radius: var(--ui-border-radius);
 
   --el-select-border-color-hover: var(--ui-color-border-hover);
-  --el-select-input-focus-border-color: var(--ui-color-border-hover);
+  --el-select-input-focus-border-color: var(--ui-color-border-focus);
 
   --el-button-border-radius: var(--ui-border-radius);
   --el-button-font-size: var(--ui-font-size-base);
@@ -101,7 +106,7 @@
 .el-checkbox {
   --el-checkbox-checked-bg-color: var(--ui-color-primary);
   --el-checkbox-checked-input-border-color: var(--ui-color-primary);
-  --el-checkbox-input-border-color-hover: var(--ui-color-primary);
+  --el-checkbox-input-border-color-hover: var(--ui-color-border-hover);
   --el-checkbox-text-color: var(--ui-color-text);
   --el-checkbox-font-size: var(--ui-font-size-base);
   --el-checkbox-font-weight: 400;
@@ -158,7 +163,7 @@
 .el-radio {
   --el-radio-checked-bg-color: var(--ui-color-primary);
   --el-radio-checked-input-border-color: var(--ui-color-primary);
-  --el-radio-input-border-color-hover: var(--ui-color-primary);
+  --el-radio-input-border-color-hover: var(--ui-color-border-hover);
   --el-radio-text-color: var(--ui-color-text);
   --el-radio-font-size: var(--ui-font-size-base);
   
@@ -197,7 +202,7 @@
 .el-input {
   --el-input-border-color: var(--ui-color-border);
   --el-input-hover-border-color: var(--ui-color-border-hover);
-  --el-input-focus-border-color: var(--ui-color-border-hover);
+  --el-input-focus-border-color: var(--ui-color-border-focus);
   --el-input-bg-color: var(--ui-color-surface);
   --el-input-text-color: var(--ui-color-text);
   --el-input-placeholder-color: var(--ui-color-placeholder);
@@ -215,7 +220,7 @@
 // ──────────────── SELECT ────────────────
 .el-select {
   --el-select-border-color-hover: var(--ui-color-border-hover);
-  --el-select-input-focus-border-color: var(--ui-color-border-hover);
+  --el-select-input-focus-border-color: var(--ui-color-border-focus);
   
   .el-select__wrapper {
     border-radius: var(--ui-border-radius);
@@ -226,8 +231,16 @@
 .el-button {
   --el-button-border-radius: var(--ui-border-radius);
   --el-button-font-size: var(--ui-font-size-base);
-  
+  --el-button-hover-text-color: var(--ui-color-primary-dark);
+  --el-button-hover-bg-color: var(--el-color-primary-light-9);
+  --el-button-hover-border-color: var(--ui-color-border-hover);
+  --el-button-active-text-color: var(--ui-color-primary-dark);
+  --el-button-active-border-color: var(--ui-color-primary-dark);
+
   &--primary {
+    --el-button-text-color: white;
+    --el-button-hover-text-color: white;
+    --el-button-active-text-color: white;
     --el-button-bg-color: var(--ui-color-primary);
     --el-button-border-color: var(--ui-color-primary);
     --el-button-hover-bg-color: var(--ui-color-primary-dark);
@@ -241,10 +254,15 @@
   //}
   
   &--danger {
+    --el-button-text-color: white;
+    --el-button-hover-text-color: white;
+    --el-button-active-text-color: white;
     --el-button-bg-color: var(--ui-color-danger);
     --el-button-border-color: var(--ui-color-danger);
     --el-button-hover-bg-color: var(--ui-color-danger-hover);
     --el-button-hover-border-color: var(--ui-color-danger-hover);
+    --el-button-active-bg-color: #{$color-danger-active};
+    --el-button-active-border-color: #{$color-danger-active};
   }
   > span {
     display: inline-flex;
@@ -386,7 +404,7 @@
   .price-input {
     --el-input-border-color: var(--ui-color-border);
     --el-input-hover-border-color: var(--ui-color-border-hover);
-    --el-input-focus-border-color: var(--ui-color-border-hover);
+    --el-input-focus-border-color: var(--ui-color-border-focus);
     --el-input-bg-color: var(--ui-color-surface);
     --el-input-text-color: var(--ui-color-text);
     --el-input-placeholder-color: var(--ui-color-placeholder);
@@ -540,7 +558,7 @@
         border: 1px solid var(--el-input-border-color);
         border-radius: 12px;
         /* Важно: обнуляем box-shadow, который дает жирность */
-        box-shadow: none !important;
+        box-shadow: none;
         transition: background-color var(--ui-transition-duration), border-color var(--ui-transition-duration);
 
         &:hover {
@@ -549,9 +567,9 @@
 
         &.is-focus {
           background-color: var(--ui-color-surface) !important;
-          --el-input-border-color: var(--ui-color-border-hover);
+          --el-input-border-color: var(--ui-color-border-focus);
           /* Вместо тени используем чистый border 1px */
-          box-shadow: none !important;
+          box-shadow: none;
         }
 
         // Иконки (mail, lock)

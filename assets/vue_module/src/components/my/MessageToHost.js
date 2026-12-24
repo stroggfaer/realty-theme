@@ -369,6 +369,7 @@ export default {
             'action',
             'my_cabinet_mark_messages_read'
         );
+        body.append('nonce', props.appData.getMessagesNonce);
 
         body.append(
             'thread_id',

@@ -11,7 +11,6 @@
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
-get_header();
 
 $section = isset( $_GET['section'] ) ? sanitize_text_field( wp_unslash( $_GET['section'] ) ) : '';
 $property_id = isset( $_GET['property_id'] ) ? absint( $_GET['property_id'] ) : 0;
@@ -84,6 +83,8 @@ if ( $has_booking_context && is_user_logged_in() ) {
         exit;
     }
     
+    $property_id = (int) get_post_meta( $booking_id, '_property_id', true );
+    $owner_id = (int) get_post_meta( $booking_id, '_owner_id', true );
     $thread_id = $found_thread_id;
     $checkin_date = get_post_meta( $booking_id, '_checkin_date', true ) ?: '';
     $checkout_date = get_post_meta( $booking_id, '_checkout_date', true ) ?: '';
@@ -107,6 +108,7 @@ if ( $has_booking_context && is_user_logged_in() ) {
         }
     }
 }
+get_header();
 ?>
 
 <div class="my-dashboard-layout col-full">

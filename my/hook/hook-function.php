@@ -257,63 +257,7 @@ add_action( 'after_setup_theme', 'my_cabinet_disable_admin_bar_for_clients' );
  * Сохраняет параметры бронирования в SESSION (24 часа TTL).
  */
 function my_cabinet_create_booking_session() {
-    // Проверка nonce
-    if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'my_cabinet_booking_session_nonce' ) ) {
-        wp_send_json_error( array( 'message' => 'Ошибка безопасности. Обновите страницу.' ) );
-    }
-
-    // Проверка авторизации
-    if ( ! is_user_logged_in() ) {
-        wp_send_json_error( array( 'message' => 'Необходимо авторизоваться.' ) );
-    }
-
-    $property_id  = isset( $_POST['property_id'] ) ? absint( $_POST['property_id'] ) : 0;
-    $checkin_date = isset( $_POST['checkin_date'] ) ? sanitize_text_field( wp_unslash( $_POST['checkin_date'] ) ) : '';
-    $checkout_date = isset( $_POST['checkout_date'] ) ? sanitize_text_field( wp_unslash( $_POST['checkout_date'] ) ) : '';
-    $guests_count = isset( $_POST['guests_count'] ) ? wp_unslash( $_POST['guests_count'] ) : '';
-
-    if ( ! $property_id ) {
-        wp_send_json_error( array( 'message' => 'Не указан объект недвижимости.' ) );
-    }
-
-    // DEBUG
-    error_log( '[create_booking_session] Creating: property_id=' . $property_id . ', checkin=' . $checkin_date . ', guests=' . $guests_count );
-
-    // Валидация дат (если указаны)
-    if ( ! empty( $checkin_date ) && ! empty( $checkout_date ) ) {
-        if ( strtotime( $checkin_date ) >= strtotime( $checkout_date ) ) {
-            wp_send_json_error( array( 'message' => 'Дата заезда должна быть раньше даты выезда.' ) );
-        }
-    }
-
-    // Валидация guests_count (JSON)
-    if ( ! empty( $guests_count ) ) {
-        $decoded = json_decode( $guests_count, true );
-        if ( json_last_error() !== JSON_ERROR_NONE || ! is_array( $decoded ) ) {
-            wp_send_json_error( array( 'message' => 'Некорректный формат данных о гостях.' ) );
-        }
-    }
-
-    // Создаем SESSION
-    $session_data = array(
-        'checkin_date'  => $checkin_date,
-        'checkout_date' => $checkout_date,
-        'guests_count'  => $guests_count,
-    );
-
-    $success = realty_start_booking_session( $property_id, $session_data );
-
-    if ( ! $success ) {
-        wp_send_json_error( array( 'message' => 'Не удалось сохранить параметры бронирования.' ) );
-    }
-
-    // Возвращаем URL для редиректа (только property_id, без дат и гостей)
-    $dashboard_url = home_url( '/my/dashboard/?property_id=' . $property_id );
-
-    wp_send_json_success( array(
-        'message'   => 'Параметры сохранены.',
-        'redirect'  => $dashboard_url,
-    ) );
+    my_cabinet_ajax_create_or_get_booking_thread( 'my_cabinet_booking_session_nonce' );
 }
 add_action( 'wp_ajax_my_cabinet_create_booking_session', 'my_cabinet_create_booking_session' );
 
@@ -328,9 +272,9 @@ add_action( 'wp_ajax_my_cabinet_create_booking_session', 'my_cabinet_create_book
  * - Создает booking_request со статусом pending
  * - Возвращает thread_id для URL
  */
-function my_cabinet_ajax_create_or_get_booking_thread() {
+function my_cabinet_ajax_create_or_get_booking_thread( $nonce_action = 'my_cabinet_create_thread_nonce' ) {
     // Проверка nonce
-    if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'my_cabinet_create_thread_nonce' ) ) {
+    if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), $nonce_action ) ) {
         wp_send_json_error( array( 'message' => 'Ошибка безопасности. Обновите страницу.' ) );
     }
 
@@ -346,23 +290,32 @@ function my_cabinet_ajax_create_or_get_booking_thread() {
     $checkout_date = isset( $_POST['checkout_date'] ) ? sanitize_text_field( wp_unslash( $_POST['checkout_date'] ) ) : '';
     $guests_count  = isset( $_POST['guests_count'] ) ? sanitize_text_field( wp_unslash( $_POST['guests_count'] ) ) : '';
 
-    if ( ! $property_id || ! $owner_id ) {
-        wp_send_json_error( array( 'message' => 'Не указаны параметры.' ) );
+    $property = get_post( $property_id );
+    if ( ! $property || $property->post_type !== 'property' || $property->post_status !== 'publish' ) {
+        wp_send_json_error( array( 'message' => 'Объект недоступен.' ), 404 );
+    }
+    $owner_id = (int) $property->post_author;
+    if ( ! get_userdata( $owner_id ) || $owner_id === get_current_user_id() ) {
+        wp_send_json_error( array( 'message' => 'Объект недоступен для бронирования.' ), 400 );
     }
 
-    // Валидация дат
-    if ( ! empty( $checkin_date ) && ! empty( $checkout_date ) ) {
-        if ( strtotime( $checkin_date ) >= strtotime( $checkout_date ) ) {
-            wp_send_json_error( array( 'message' => 'Дата заезда должна быть раньше даты выезда.' ) );
-        }
+    $validated = realty_validate_booking_parameters( $property_id, $checkin_date, $checkout_date, $guests_count );
+    if ( is_wp_error( $validated ) ) {
+        wp_send_json_error( array( 'message' => $validated->get_error_message() ), 400 );
     }
-
+    $guests_count = wp_json_encode( $validated );
+    if ( ! realty_acquire_booking_lock( $property_id ) ) {
+        wp_send_json_error( array( 'message' => 'Заявка обрабатывается. Повторите попытку.' ), 409 );
+    }
+    if ( realty_booking_conflict_ids( $property_id, $checkin_date, $checkout_date ) ) {
+        wp_send_json_error( array( 'message' => 'Объект занят на выбранные даты.' ), 409 );
+    }
     $current_user_id = get_current_user_id();
 
     // ШАГ 1: Ищем booking_request со статусом pending
     $pending_booking = realty_find_pending_booking( $property_id, $current_user_id );
 
-    if ( $pending_booking ) {
+    if ( $pending_booking && (int) get_post_meta( $pending_booking->ID, '_owner_id', true ) === $owner_id ) {
         // ШАГ 2A: Существует — используем его + UPDATE параметров
         $booking_id = $pending_booking->ID;
         $thread_id = get_post_meta( $booking_id, '_thread_id', true );
@@ -384,6 +337,7 @@ function my_cabinet_ajax_create_or_get_booking_thread() {
             'meta_query'     => array(
                 array( 'key' => '_property_id', 'value' => $property_id ),
                 array( 'key' => '_client_id', 'value' => $current_user_id ),
+                array( 'key' => '_owner_id', 'value' => $owner_id ),
             ),
             'orderby'        => 'date',
             'order'          => 'DESC',
@@ -442,7 +396,8 @@ function my_cabinet_ajax_create_or_get_booking_thread() {
         'booking_id' => $booking_id,
     ) );
 }
-add_action( 'wp_ajax_my_cabinet_create_or_get_booking_thread', 'my_cabinet_ajax_create_or_get_booking_thread' );
+// WordPress passes an empty string to callbacks accepting an argument when do_action() has no arguments.
+add_action( 'wp_ajax_my_cabinet_create_or_get_booking_thread', 'my_cabinet_ajax_create_or_get_booking_thread', 10, 0 );
 
 // ============================================================
 // AJAX: Отправка сообщения хозяину
@@ -482,15 +437,6 @@ function my_cabinet_ajax_send_message() {
     $property_id = isset( $_POST['property_id'] ) ? absint( $_POST['property_id'] ) : 0;
     $owner_id = isset( $_POST['owner_id'] ) ? absint( $_POST['owner_id'] ) : 0;
     
-    // Если owner_id не передан, берем из настроек (fallback)
-    if ( ! $owner_id ) {
-        $owner_id = get_option( 'my_cabinet_host_user_id', 1 );
-    }
-    
-    // Валидация owner_id
-    if ( ! $owner_id || ! get_user_by( 'id', $owner_id ) ) {
-        wp_send_json_error( array( 'message' => 'Получатель не найден.' ) );
-    }
 
     $current_user_id = get_current_user_id();
 
@@ -504,6 +450,9 @@ function my_cabinet_ajax_send_message() {
 
     // Получаем thread_id из POST (передается с формы)
     $thread_id_from_post = isset( $_POST['thread_id'] ) ? sanitize_text_field( wp_unslash( $_POST['thread_id'] ) ) : '';
+    if ( $thread_id_from_post === '' ) {
+        wp_send_json_error( array( 'message' => 'Сначала создайте заявку на бронирование.' ), 400 );
+    }
     
     if ( ! empty( $thread_id_from_post ) ) {
         // Ищем booking_request по thread_id
@@ -518,14 +467,22 @@ function my_cabinet_ajax_send_message() {
 
         if ( $booking_query->have_posts() ) {
             $booking_request_id = $booking_query->posts[0]->ID;
-            $current_status = get_post_meta( $booking_request_id, '_status', true );
-            
-            // Если статус pending — меняем на new
-            if ( $current_status === 'pending' ) {
-                update_post_meta( $booking_request_id, '_status', 'new' );
-                error_log( '[send_message] Status changed: pending → new, booking_id=' . $booking_request_id );
+            $booking_client_id = (int) get_post_meta( $booking_request_id, '_client_id', true );
+            if ( $booking_client_id !== $current_user_id ) {
+                wp_send_json_error( array( 'message' => 'Диалог недоступен.' ), 403 );
             }
-            
+            $property_id = (int) get_post_meta( $booking_request_id, '_property_id', true );
+            $owner_id = (int) get_post_meta( $booking_request_id, '_owner_id', true );
+            if ( ! realty_acquire_booking_lock( $property_id ) ) {
+                wp_send_json_error( array( 'message' => 'Заявка обрабатывается. Повторите попытку.' ), 409 );
+            }
+            // Re-read after acquiring the lock: another request may have updated the status.
+            wp_cache_delete( $booking_request_id, 'post_meta' );
+            $current_status = get_post_meta( $booking_request_id, '_status', true );
+            if ( ! get_userdata( $owner_id ) || in_array( $current_status, array( 'completed', 'cancelled' ), true ) ) {
+                wp_send_json_error( array( 'message' => 'Диалог закрыт.' ), 403 );
+            }
+
             $thread_id = get_post_meta( $booking_request_id, '_thread_id', true );
             $booking_status = get_post_meta( $booking_request_id, '_status', true );
             
@@ -535,6 +492,17 @@ function my_cabinet_ajax_send_message() {
     
     // Fallback: если booking_request не найден по thread_id, используем старую логику
     if ( empty( $thread_id ) && $property_id > 0 ) {
+        if ( ! empty( $thread_id_from_post ) ) {
+            wp_send_json_error( array( 'message' => 'Диалог не найден.' ), 404 );
+        }
+        $property = get_post( $property_id );
+        if ( ! $property || $property->post_type !== 'property' || $property->post_status !== 'publish' ) {
+            wp_send_json_error( array( 'message' => 'Объект недоступен.' ), 404 );
+        }
+        $owner_id = (int) $property->post_author;
+        if ( ! get_userdata( $owner_id ) || $owner_id === $current_user_id ) {
+            wp_send_json_error( array( 'message' => 'Объект недоступен для бронирования.' ), 400 );
+        }
         error_log( '[send_message] Fallback: using old logic with SESSION' );
         
         // Проверяем SESSION (если есть — берем параметры оттуда)
@@ -585,6 +553,10 @@ function my_cabinet_ajax_send_message() {
         }
     }
 
+    if ( ! $booking_request_id ) {
+        wp_send_json_error( array( 'message' => 'Сначала создайте заявку на бронирование.' ), 400 );
+    }
+
     // Получаем booking meta (если переданы напрямую или из booking_request)
     $checkin_date = isset( $_POST['checkin_date'] ) ? sanitize_text_field( wp_unslash( $_POST['checkin_date'] ) ) : '';
     $checkout_date = isset( $_POST['checkout_date'] ) ? sanitize_text_field( wp_unslash( $_POST['checkout_date'] ) ) : '';
@@ -619,9 +591,9 @@ function my_cabinet_ajax_send_message() {
         'post_status'   => 'publish',
         'post_type'     => 'message',
         'post_author'   => $current_user_id,
-    ) );
+    ), true );
 
-    if ( is_wp_error( $message_id ) ) {
+    if ( is_wp_error( $message_id ) || ! $message_id ) {
         wp_send_json_error( array( 'message' => 'Ошибка при сохранении сообщения.' ) );
     }
 
@@ -652,6 +624,10 @@ function my_cabinet_ajax_send_message() {
     }
     if ( $children > 0 ) {
         update_post_meta( $message_id, '_children', $children );
+    }
+
+    if ( $booking_request_id && get_post_meta( $booking_request_id, '_status', true ) === 'pending' ) {
+        update_post_meta( $booking_request_id, '_status', 'new' );
     }
 
     // Отправка уведомления на email
@@ -712,7 +688,7 @@ function my_cabinet_ajax_get_messages() {
     }
 
     $current_user_id = get_current_user_id();
-    $limit = isset( $_POST['limit'] ) ? absint( $_POST['limit'] ) : 20;
+    $limit = min( 100, max( 1, absint( $_POST['limit'] ?? 20 ) ) );
     $offset = isset( $_POST['offset'] ) ? absint( $_POST['offset'] ) : 0;
     $thread_id = isset( $_POST['thread_id'] ) ? sanitize_text_field( wp_unslash( $_POST['thread_id'] ) ) : '';
     
@@ -721,8 +697,20 @@ function my_cabinet_ajax_get_messages() {
         wp_send_json_error( array( 'message' => 'Не указан thread_id.' ) );
     }
     
-    // Запрос сообщений по thread_id (строго один поток = один чат)
-    // Возвращаем ВСЕ сообщения потока (и от клиента, и от хоста)
+    // A thread identifier is not an authorization credential.
+    $bookings = get_posts( array(
+        'post_type' => 'booking_request', 'post_status' => 'publish',
+        'numberposts' => 1, 'fields' => 'ids',
+        'meta_key' => '_thread_id', 'meta_value' => $thread_id,
+    ) );
+    if ( $bookings && ! current_user_can( 'manage_options' ) ) {
+        $client_id = (int) get_post_meta( $bookings[0], '_client_id', true );
+        $owner_id = (int) get_post_meta( $bookings[0], '_owner_id', true );
+        if ( $current_user_id !== $client_id && $current_user_id !== $owner_id ) {
+            wp_send_json_error( array( 'message' => 'Диалог недоступен.' ), 403 );
+        }
+    }
+    // Return messages for the authorized thread.
     $args = array(
         'post_type'      => 'message',
         'post_status'    => 'publish',
@@ -739,6 +727,14 @@ function my_cabinet_ajax_get_messages() {
         ),
     );
 
+    if ( ! $bookings && ! current_user_can( 'manage_options' ) ) {
+        // Legacy messages without a booking still require participant ownership.
+        $args['meta_query'][] = array(
+            'relation' => 'OR',
+            array( 'key' => '_sender_id', 'value' => $current_user_id ),
+            array( 'key' => '_receiver_id', 'value' => $current_user_id ),
+        );
+    }
     $query = new WP_Query( $args );
     $messages = array();
 
@@ -1386,49 +1382,30 @@ function my_cabinet_ajax_send_reply() {
 
     if ( $booking_query->have_posts() ) {
         $booking_id = $booking_query->posts[0]->ID;
+        $property_id = (int) get_post_meta( $booking_id, '_property_id', true );
+        if ( ! realty_acquire_booking_lock( $property_id ) ) {
+            wp_send_json_error( array( 'message' => 'Заявка обрабатывается. Повторите попытку.' ), 409 );
+        }
+        wp_cache_delete( $booking_id, 'post_meta' );
         $booking_status = get_post_meta( $booking_id, '_status', true );
-        
-        if ( $booking_status === 'pending' ) {
-            wp_send_json_error( array( 'message' => 'Отправка сообщений недоступна до подтверждения бронирования.' ) );
+
+        if ( in_array( $booking_status, array( 'pending', 'completed', 'cancelled' ), true ) ) {
+            wp_send_json_error( array( 'message' => 'Отправка сообщений в этот диалог недоступна.' ) );
         }
         
         wp_reset_postdata();
     }
 
-    // Извлекаем ID пользователя из thread_id
-    // Формат: thread_{property_id}_{client_id}_{owner_id} или thread_0_{min}_{max}
-    $parts = explode( '_', $thread_id );
-    
-    // Определяем format thread_id
-    $property_id = 0;
-    $receiver_id = 0;
-    
-    if ( count( $parts ) >= 4 && $parts[1] !== '0' ) {
-        // Новый format: thread_{property_id}_{client_id}_{owner_id}
-        $property_id = absint( $parts[1] );
-        $client_id = absint( $parts[2] );
-        $owner_id = absint( $parts[3] );
-        
-        // Хост отвечает, значит receiver = client
-        $receiver_id = $client_id;
-    } else {
-        // Старый format: thread_0_{min}_{max} или thread_{min}_{max}
-        $id1 = absint( $parts[1] );
-        $id2 = absint( $parts[2] );
-        
-        if ( $id1 == get_current_user_id() ) {
-            $receiver_id = $id2;
-        } else {
-            $receiver_id = $id1;
-        }
+    if ( empty( $booking_id ) ) {
+        wp_send_json_error( array( 'message' => 'Диалог не найден.' ), 404 );
     }
-
-    if ( ! $receiver_id ) {
-        wp_send_json_error( array( 'message' => 'Не удалось определить получателя.' ) );
+    $receiver_id = (int) get_post_meta( $booking_id, '_client_id', true );
+    if ( ! get_userdata( $receiver_id ) ) {
+        wp_send_json_error( array( 'message' => 'Не удалось определить получателя.' ), 404 );
     }
     
     // Получаем property_id и booking meta из первого сообщения диалога
-    $first_message_property_id = 0;
+    $first_message_property_id = (int) get_post_meta( $booking_id, '_property_id', true );
     $first_message_args = array(
         'post_type'      => 'message',
         'post_status'    => 'publish',
@@ -1447,7 +1424,6 @@ function my_cabinet_ajax_send_reply() {
     $first_query = new WP_Query( $first_message_args );
     if ( $first_query->have_posts() ) {
         $first_query->the_post();
-        $first_message_property_id = (int) get_post_meta( get_the_ID(), '_property_id', true );
         wp_reset_postdata();
     }
 
@@ -1459,9 +1435,9 @@ function my_cabinet_ajax_send_reply() {
         'post_status'   => 'publish',
         'post_type'     => 'message',
         'post_author'   => $host_id,
-    ) );
+    ), true );
 
-    if ( is_wp_error( $message_id ) ) {
+    if ( is_wp_error( $message_id ) || ! $message_id ) {
         wp_send_json_error( array( 'message' => 'Ошибка при отправке.' ) );
     }
 
@@ -1473,9 +1449,10 @@ function my_cabinet_ajax_send_reply() {
     update_post_meta( $message_id, '_thread_id', $thread_id );
     // Сохраняем роль отправителя (хост отвечает из админки)
     update_post_meta( $message_id, '_sender_role', 'host' );
+    update_post_meta( $message_id, '_booking_request_id', $booking_id );
     
     // Копируем booking meta из первого сообщения (если есть)
-    if ( $first_message_property_id > 0 ) {
+    if ( $first_query->have_posts() ) {
         $first_message_meta = array( '_checkin_date', '_checkout_date', '_adults', '_children' );
         foreach ( $first_message_meta as $meta_key ) {
             $meta_value = get_post_meta( $first_query->post->ID, $meta_key, true );
@@ -1583,8 +1560,25 @@ function my_cabinet_ajax_update_booking_details() {
         wp_send_json_error( array( 'message' => 'Бронирование не найдено.' ) );
     }
 
+    $property_id = (int) get_post_meta( $booking_id, '_property_id', true );
+    $thread_id = get_post_meta( $booking_id, '_thread_id', true );
+    if ( ! realty_acquire_booking_lock( $property_id ) ) {
+        wp_send_json_error( array( 'message' => 'Заявка обрабатывается. Повторите попытку.' ), 409 );
+    }
+    wp_cache_delete( $booking_id, 'post_meta' );
+    $validated = realty_validate_booking_parameters( $property_id, $checkin_date, $checkout_date, $guests_values, true );
+    if ( is_wp_error( $validated ) ) {
+        wp_send_json_error( array( 'message' => $validated->get_error_message() ), 400 );
+    }
+    $guests_values = $validated;
     // Проверяем текущий статус — финальные статусы и pending нельзя редактировать
     $current_status = get_post_meta( $booking_id, '_status', true );
+    if ( ! realty_booking_transition_allowed( $current_status, $booking_status ) ) {
+        wp_send_json_error( array( 'message' => 'Недопустимый переход статуса.' ), 400 );
+    }
+    if ( in_array( $booking_status, array( 'confirmed', 'checkin' ), true ) && realty_booking_conflict_ids( $property_id, $checkin_date, $checkout_date, $booking_id ) ) {
+        wp_send_json_error( array( 'message' => 'Объект уже занят на выбранные даты.' ), 409 );
+    }
     if ( in_array( $current_status, array( 'pending', 'completed', 'cancelled' ), true ) ) {
         if ( $current_status === 'pending' ) {
             wp_send_json_error( array( 'message' => 'Редактирование недоступно до подтверждения бронирования.' ) );
@@ -1892,6 +1886,22 @@ add_action( 'wp_ajax_get_favorite_status', 'my_cabinet_ajax_get_favorite_status'
 /**
  * Обработчик AJAX входа (для гостей)
  */
+/** Bound public authentication attempts without trusting proxy-provided headers. */
+function realty_auth_attempt_allowed( $action, $email ) {
+    $ip = (string) ( $_SERVER['REMOTE_ADDR'] ?? '' );
+    $keys = array(
+        'realty_auth_' . hash( 'sha256', $action . ':ip:' . $ip ),
+        'realty_auth_' . hash( 'sha256', $action . ':email:' . strtolower( $email ) ),
+    );
+    foreach ( $keys as $key ) {
+        if ( (int) get_transient( $key ) >= 10 ) { return false; }
+    }
+    foreach ( $keys as $key ) {
+        set_transient( $key, (int) get_transient( $key ) + 1, 15 * MINUTE_IN_SECONDS );
+    }
+    return true;
+}
+
 function my_cabinet_ajax_login() {
     // Проверка nonce
     if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'my_cabinet_login_nonce' ) ) {
@@ -1899,7 +1909,11 @@ function my_cabinet_ajax_login() {
     }
 
     $email    = isset( $_POST['email'] )    ? sanitize_email( wp_unslash( $_POST['email'] ) )    : '';
-    $password = isset( $_POST['password'] ) ? sanitize_text_field( wp_unslash( $_POST['password'] ) ) : '';
+    $password = isset( $_POST['password'] ) ? ( is_string( $_POST['password'] ) ? wp_unslash( $_POST['password'] ) : '' ) : '';
+
+    if ( strlen( $password ) > 4096 || ! realty_auth_attempt_allowed( 'login', $email ) ) {
+        wp_send_json_error( array( 'message' => 'Слишком много попыток. Попробуйте позже.' ) );
+    }
 
     if ( empty( $email ) || empty( $password ) ) {
         wp_send_json_error( array( 'message' => 'Заполните все поля.' ) );
@@ -1912,7 +1926,7 @@ function my_cabinet_ajax_login() {
     // Получаем пользователя по email
     $user = get_user_by( 'email', $email );
     if ( ! $user ) {
-        wp_send_json_error( array( 'message' => 'Пользователь с таким email не найден.' ) );
+        wp_send_json_error( array( 'message' => 'Неверный email или пароль.' ) );
     }
 
     // Аутентификация
@@ -1922,7 +1936,7 @@ function my_cabinet_ajax_login() {
         'remember'      => true,
     );
 
-    $result = wp_signon( $credentials, false );
+    $result = wp_signon( $credentials, is_ssl() );
 
     if ( is_wp_error( $result ) ) {
         wp_send_json_error( array( 'message' => 'Неверный email или пароль.' ) );
@@ -1950,7 +1964,11 @@ function my_cabinet_ajax_register() {
     }
 
     $email    = isset( $_POST['email'] )    ? sanitize_email( wp_unslash( $_POST['email'] ) )    : '';
-    $password = isset( $_POST['password'] ) ? sanitize_text_field( wp_unslash( $_POST['password'] ) ) : '';
+    $password = isset( $_POST['password'] ) ? ( is_string( $_POST['password'] ) ? wp_unslash( $_POST['password'] ) : '' ) : '';
+
+    if ( strlen( $password ) > 4096 || ! realty_auth_attempt_allowed( 'register', $email ) ) {
+        wp_send_json_error( array( 'message' => 'Слишком много попыток. Попробуйте позже.' ) );
+    }
 
     if ( empty( $email ) || empty( $password ) ) {
         wp_send_json_error( array( 'message' => 'Заполните все поля.' ) );
@@ -1960,8 +1978,12 @@ function my_cabinet_ajax_register() {
         wp_send_json_error( array( 'message' => 'Некорректный email адрес.' ) );
     }
 
-    if ( strlen( $password ) < 6 ) {
-        wp_send_json_error( array( 'message' => 'Пароль должен содержать минимум 6 символов.' ) );
+    if ( strlen( $password ) < 8 ) {
+        wp_send_json_error( array( 'message' => 'Пароль должен содержать минимум 8 символов.' ) );
+    }
+    $confirmation = isset( $_POST['password_confirm'] ) && is_string( $_POST['password_confirm'] ) ? wp_unslash( $_POST['password_confirm'] ) : '';
+    if ( $password !== $confirmation || ( $_POST['consent_agreed'] ?? '' ) !== 'true' ) {
+        wp_send_json_error( array( 'message' => 'Проверьте подтверждение пароля и согласие на обработку данных.' ) );
     }
 
     // Проверяем, не занят ли email
@@ -1981,7 +2003,7 @@ function my_cabinet_ajax_register() {
     }
 
     // Создаём пользователя
-    $user_id = wp_create_user( $username, $password, $email );
+    $user_id = wp_insert_user( array( 'user_login' => $username, 'user_pass' => $password, 'user_email' => $email, 'role' => 'subscriber' ) );
 
     if ( is_wp_error( $user_id ) ) {
         $error_message = $user_id->get_error_message();
@@ -2030,14 +2052,19 @@ function my_cabinet_ajax_get_host_profile() {
         wp_send_json_error( array( 'message' => 'User not found' ) );
     }
     
-    // Собираем данные профиля
+    $properties = get_posts( array(
+        'post_type' => 'property', 'post_status' => 'publish',
+        'author' => $owner_id, 'numberposts' => 1, 'fields' => 'ids',
+    ) );
+    if ( ! $properties ) {
+        wp_send_json_error( array( 'message' => 'Профиль хозяина не найден.' ), 404 );
+    }
+    // Return only public profile fields.
     $host_data = array(
         'avatar'       => get_avatar_url( $owner_id, array( 'size' => 150 ) ),
         'first_name'   => get_the_author_meta( 'first_name', $owner_id ),
         'last_name'    => get_the_author_meta( 'last_name', $owner_id ),
         'display_name' => get_the_author_meta( 'display_name', $owner_id ),
-        'email'        => get_the_author_meta( 'email', $owner_id ),
-        'user_login'   => $user->user_login,
         'description'  => get_the_author_meta( 'description', $owner_id ),
     );
     
@@ -2152,16 +2179,16 @@ function my_cabinet_ajax_change_password() {
     }
 
     $user_id = get_current_user_id();
-    $current_password = isset( $_POST['current_password'] ) ? sanitize_text_field( wp_unslash( $_POST['current_password'] ) ) : '';
-    $new_password = isset( $_POST['new_password'] ) ? sanitize_text_field( wp_unslash( $_POST['new_password'] ) ) : '';
+    $current_password = isset( $_POST['current_password'] ) ? ( is_string( $_POST['current_password'] ) ? wp_unslash( $_POST['current_password'] ) : '' ) : '';
+    $new_password = isset( $_POST['new_password'] ) ? ( is_string( $_POST['new_password'] ) ? wp_unslash( $_POST['new_password'] ) : '' ) : '';
 
     // Валидация
     if ( empty( $current_password ) || empty( $new_password ) ) {
         wp_send_json_error( array( 'message' => 'Заполните все поля.' ) );
     }
 
-    if ( strlen( $new_password ) < 6 ) {
-        wp_send_json_error( array( 'message' => 'Новый пароль должен содержать минимум 6 символов.' ) );
+    if ( strlen( $new_password ) < 8 || strlen( $new_password ) > 4096 ) {
+        wp_send_json_error( array( 'message' => 'Новый пароль должен содержать не менее 8 символов.' ) );
     }
 
     // Проверяем текущий пароль
@@ -2197,7 +2224,8 @@ function my_cabinet_get_client_unread_messages_count() {
     $args = array(
         'post_type'      => 'message',
         'post_status'    => 'publish',
-        'posts_per_page' => -1,
+        'posts_per_page' => 1,
+        'fields'         => 'ids',
         'meta_query'     => array(
             // Только сообщения, где клиент - получатель
             array(
@@ -2259,6 +2287,9 @@ add_action( 'wp_ajax_my_cabinet_get_unread_count', 'my_cabinet_ajax_get_unread_c
  * Вызывается когда клиент открывает чат
  */
 function my_cabinet_ajax_mark_messages_read() {
+    if ( ! check_ajax_referer( 'my_cabinet_get_messages_nonce', 'nonce', false ) ) {
+        wp_send_json_error( array( 'message' => 'Ошибка безопасности.' ), 403 );
+    }
     if ( ! is_user_logged_in() ) {
         wp_send_json_error( array( 'message' => 'Необходимо авторизоваться.' ) );
     }

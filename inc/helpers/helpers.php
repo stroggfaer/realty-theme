@@ -694,7 +694,7 @@ function realty_init_booking_session() {
         }
     }
 }
-add_action( 'init', 'realty_init_booking_session', 1 );
+// Booking drafts are persisted in booking_request; no global PHP session is needed.
 
 /**
  * Создание временной сессии бронирования

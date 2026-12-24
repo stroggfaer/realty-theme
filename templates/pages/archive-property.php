@@ -83,71 +83,18 @@ get_header();
 <!-- Vue Google Map Script -->
 <script type="module">
 (function() {
-    const { createAppModule, GoogleMap, useGoogleMap } = window.VueAppModule;
-    const { ref, onMounted, onUnmounted, watch, computed } = Vue;
+    const { createAppModule, GoogleMap } = window.VueAppModule;
+    const { computed } = Vue;
 
-    // Создаем Vue приложение
     const AppPropertyMap = createAppModule({
-        components: {
-            GoogleMap
-        },
+        components: { GoogleMap },
         setup() {
             const store = Vuex.useStore();
-            
-            // Получаем координаты из Vuex store (usePropertyFilters уже управляет ими!)
+            // Компонент GoogleMap сам создаёт карту и обновляет её маркеры.
+            store.commit('propertyFilters/SET_COORDINATES', <?php echo $map_coordinates_json; ?>);
             const mapCoordinates = computed(() => store.getters['propertyFilters/getCoordinates']);
 
-            // Используем хук useGoogleMap для управления картой
-            const {
-                initMap,
-                updateCoordinates,
-                initEventListeners,
-                cleanupEventListeners,
-                isMapReady
-            } = useGoogleMap({
-                mapId: 'property-map',
-                defaultZoom: <?php echo esc_attr($map_zoom); ?>,
-                defaultCenter: { 
-                    lat: <?php echo esc_attr($map_center_lat); ?>, 
-                    lng: <?php echo esc_attr($map_center_lng); ?> 
-                }
-            });
-
-            onMounted(() => {
-                console.log('[Vue GoogleMap] Component mounted');
-                console.log('[Vue GoogleMap] Initial coordinates from server:', <?=$map_coordinates_json?>);
-
-                // Инициализируем карту с координатами с сервера
-                const initialCoords = <?=$map_coordinates_json?>;
-                if (initialCoords.length > 0) {
-                    initMap(initialCoords);
-                    // Сохраняем в store для синхронизации
-                    store.commit('propertyFilters/SET_COORDINATES', initialCoords);
-                } else {
-                    initMap([]);
-                }
-
-                // Инициализируем обработчики событий
-                initEventListeners();
-            });
-
-            onUnmounted(() => {
-                console.log('[Vue GoogleMap] Component unmounted');
-                cleanupEventListeners();
-            });
-
-            // Watch за изменениями координат в Vuex store (фильтрация + пагинация)
-            watch(mapCoordinates, (newCoords) => {
-                console.log('[Vue GoogleMap] Coordinates from store changed:', newCoords?.length || 0, 'coords');
-                if (isMapReady.value && newCoords && newCoords.length > 0) {
-                    console.log('[Vue GoogleMap] Updating map with', newCoords.length, 'coordinates');
-                    updateCoordinates(newCoords);
-                }
-            }, { deep: true });
-
-            return {
-                mapCoordinates
-            };
+            return { mapCoordinates };
         }
     });
 

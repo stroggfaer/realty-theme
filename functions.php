@@ -121,20 +121,48 @@ function enqueue_ajax_pagination_scripts() {
 // Подключаем скрипты и стили для фильтра недвижимости
 add_action('wp_enqueue_scripts', 'enqueue_property_filter_scripts');
 
+/**
+ * Возвращает выбранный картографический сервис.
+ */
+function realty_get_map_provider() {
+    $provider = get_option( 'realty_map_provider', 'google' );
+    return in_array( $provider, array( 'google', 'yandex', 'osm' ), true ) ? $provider : 'google';
+}
+
+/**
+ * Подключает Leaflet для OpenStreetMap на фронте и в редакторе.
+ */
+function realty_enqueue_osm_assets( $in_footer = false ) {
+    wp_enqueue_style( 'realty-leaflet', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', array(), '1.9.4' );
+    wp_enqueue_script( 'realty-leaflet', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', array(), '1.9.4', $in_footer );
+    wp_localize_script( 'realty-leaflet', 'RealtyOsmSettings', array(
+        'tileUrl' => get_option( 'realty_osm_tile_url', 'https://tile.openstreetmap.org/{z}/{x}/{y}.png' ),
+    ) );
+    wp_add_inline_script( 'realty-leaflet', 'window.realtyMapProvider = "osm";', 'before' );
+    return 'realty-leaflet';
+}
+
 function enqueue_property_filter_scripts() {
     // Подключаем Google Maps API на страницах архива, одиночного объекта и dashboard
     if (is_post_type_archive('property') || is_singular('property') || is_page('my-dashboard') || (isset($_GET['property_id']) && isset($_GET['thread_id']))) {
-        // Получаем API-ключ из настроек
-        $api_key = get_option('google_maps_api_key', '');
-        if (!empty($api_key)) {
-            wp_enqueue_script('google-maps-api', 'https://maps.googleapis.com/maps/api/js?key=' . $api_key, array(), null, false);
+        $provider = realty_get_map_provider();
+        if ($provider === 'osm') {
+            realty_enqueue_osm_assets();
+        } elseif ($provider === 'yandex') {
+            $url = add_query_arg([
+                'apikey' => get_option('yandex_maps_api_key', ''),
+                'lang' => 'ru_RU',
+            ], 'https://api-maps.yandex.ru/2.1/');
+            wp_enqueue_script('yandex-maps-api', $url, [], null, false);
+            wp_add_inline_script('yandex-maps-api', 'window.realtyMapProvider = "yandex";', 'before');
         } else {
-            // Если ключ не задан, используем без ключа (ограниченная функциональность)
-            wp_enqueue_script('google-maps-api', 'https://maps.googleapis.com/maps/api/js', array(), null, false);
+            $api_key = get_option('google_maps_api_key', '');
+            $url = 'https://maps.googleapis.com/maps/api/js';
+            if ($api_key !== '') {
+                $url = add_query_arg('key', $api_key, $url);
+            }
+            wp_enqueue_script('google-maps-api', $url, [], null, false);
         }
-        
-        // Подключаем скрипт для работы с картами на странице архива и одиночной странице
-       // wp_enqueue_script('google-maps-property', get_template_directory_uri() . '/js/google-maps-property.js', array('jquery'), null, true);
     }
 }
 
@@ -166,6 +194,8 @@ require get_template_directory() . '/inc/admin/settings/characteristics-settings
 require get_template_directory() . '/inc/admin/settings/property-characteristics-metabox.php';
 // Метабокс длительного проживания
 require get_template_directory() . '/inc/admin/settings/property-long-stay-metabox.php';
+// Карта выбора адреса недвижимости
+require get_template_directory() . '/inc/admin/settings/property-location-map.php';
 // Подключаем универсальную страницу настроек
 require get_template_directory() . '/inc/admin/settings/index-settings.php';
 // Admin: Messages management

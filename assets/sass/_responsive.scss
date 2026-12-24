@@ -21,7 +21,7 @@
 .my-dashboard-layout .my-content-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 354px); }
 .my-dashboard-layout .my-threads-table { display: block; overflow-x: auto; }
 .site-main-map .property-layout .content-card-list { min-width: 0; flex: 1 1 700px; }
-.site-main-map .property-map-container { min-width: 0; flex: 1 1 450px; height: clamp(400px, 75vh, 800px); }
+.site-main-map .property-map-container { min-width: 0; flex: 1 1 450px; }
 .site-main-map .properties-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); }
 .property-archive-container.location-page .content-card-list .properties-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
 .the-content { overflow-wrap: anywhere; }
@@ -48,7 +48,7 @@
   .property-detail .property-contact-card { position: static; }
   .site-main-map .property-layout { flex-direction: column; }
   .site-main-map .property-layout .content-card-list { max-width: 100%; flex: auto; height: auto; overflow: visible; }
-  .site-main-map .property-map-container { flex: auto; position: relative; height: clamp(320px, 55vh, 520px); }
+  .site-main-map .property-map-container { flex: auto; position: relative; top: auto; }
 }
 
 @media (max-width: $media-md) {
@@ -85,7 +85,6 @@
   .site-main-map .properties-grid,
   .property-archive-container.location-page .content-card-list .properties-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .site-main-map .property-layout .content-card-list { padding: 12px; }
-  .site-main-map .property-map-container { height: 360px; }
   .property-detail .property-columns { gap: 16px; }
   .property-detail .property-gallery-container .main-slider-wrapper img { height: clamp(200px, 65vw, 300px); }
   .property-detail .property-contact-card, .my-dashboard-layout .my-actions-panel { padding: 16px; }

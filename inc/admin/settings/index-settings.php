@@ -60,6 +60,10 @@ function realty_theme_register_settings() {
 
     // Настройки карты
     register_setting( 'realty_theme_maps_settings', 'google_maps_api_key' );
+    register_setting( 'realty_theme_maps_settings', 'yandex_maps_api_key', 'sanitize_text_field' );
+    register_setting( 'realty_theme_maps_settings', 'realty_map_provider' );
+    register_setting( 'realty_theme_maps_settings', 'realty_osm_tile_url' );
+    register_setting( 'realty_theme_maps_settings', 'realty_osm_photon_url', 'esc_url_raw' );
     register_setting( 'realty_theme_maps_settings', 'realty_map_zoom' );
     register_setting( 'realty_theme_maps_settings', 'realty_map_height' );
     register_setting( 'realty_theme_maps_settings', 'realty_default_lat' );
@@ -399,6 +403,27 @@ function realty_theme_save_maps_settings() {
         return;
     }
 
+    if ( isset( $_POST['realty_map_provider'] ) ) {
+        $provider = sanitize_text_field( wp_unslash( $_POST['realty_map_provider'] ) );
+        update_option( 'realty_map_provider', in_array( $provider, array( 'google', 'yandex', 'osm' ), true ) ? $provider : 'google' );
+    }
+    if ( isset( $_POST['realty_osm_tile_url'] ) ) {
+        $template = sanitize_text_field( wp_unslash( $_POST['realty_osm_tile_url'] ) );
+        $test_url = str_replace( array( '{z}', '{x}', '{y}', '{s}' ), '0', $template );
+        if ( strpos( $template, '{z}' ) !== false && strpos( $template, '{x}' ) !== false && strpos( $template, '{y}' ) !== false
+            && wp_parse_url( $test_url, PHP_URL_SCHEME ) === 'https' && wp_parse_url( $test_url, PHP_URL_HOST ) && esc_url_raw( $test_url ) === $test_url ) {
+            update_option( 'realty_osm_tile_url', $template );
+        }
+    }
+    if ( isset( $_POST['realty_osm_photon_url'] ) ) {
+        $url = esc_url_raw( wp_unslash( $_POST['realty_osm_photon_url'] ), array( 'https', 'http' ) );
+        if ( wp_parse_url( $url, PHP_URL_HOST ) ) {
+            update_option( 'realty_osm_photon_url', untrailingslashit( $url ) );
+        }
+    }
+    if ( isset( $_POST['yandex_maps_api_key'] ) ) {
+        update_option( 'yandex_maps_api_key', sanitize_text_field( wp_unslash( $_POST['yandex_maps_api_key'] ) ) );
+    }
     if ( isset( $_POST['google_maps_api_key'] ) ) {
         update_option( 'google_maps_api_key', sanitize_text_field( wp_unslash( $_POST['google_maps_api_key'] ) ) );
     }

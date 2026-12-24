@@ -1,4 +1,4 @@
-import { ref, onMounted, onUnmounted, watch } from 'vue';
+import { ref, shallowRef, watch } from 'vue';
 import { createApp } from 'vue';
 import PropertyPopover from '../components/PropertyPopover.js';
 
@@ -97,33 +97,22 @@ function createCustomPriceMarkerClass() {
 }
 
 /**
- * Хук для работы с Google Maps
+ * Общий хук для Google Maps, Яндекс Карт и OpenStreetMap
  * Содержит бизнес-логику: инициализация, маркеры, события
  */
 export function useGoogleMap(options = {}) {
-    // Проверяем что Google Maps API загружен
-    if (typeof google === 'undefined' || !google.maps) {
-        console.warn('[useGoogleMap] Google Maps API not loaded - returning stub');
-        // Возвращаем stub чтобы компонент мог импортироваться без ошибок
-        return {
-            map: ref(null),
-            markers: ref([]),
-            infoWindows: ref([]),
-            isLoading: ref(false),
-            isMapReady: ref(false),
-            coordinates: ref([]),
-            initMap: () => { console.warn('[useGoogleMap] initMap called but Google Maps not loaded'); },
-            updateCoordinates: () => { console.warn('[useGoogleMap] updateCoordinates called but Google Maps not loaded'); },
-            initEventListeners: () => {},
-            cleanupEventListeners: () => {}
-        };
-    }
-    
-    // Создаем класс маркера только теперь когда google доступен
-    const CustomPriceMarker = createCustomPriceMarkerClass();
-    
+    const isYandex = window.realtyMapProvider === 'yandex';
+    const isOsm = window.realtyMapProvider === 'osm';
+    let sizeObserver;
+    let disposed = false;
+    let pendingCoordinates = null;
+    let initializing = false;
+    let CustomPriceMarker;
+
     const {
         mapId = 'property-map',
+        container = null,
+        singleZoom = 15,
         defaultZoom = 6,
         defaultCenter = { lat: 55.7558, lng: 37.6173 },
         onMarkerClick = null,
@@ -131,10 +120,10 @@ export function useGoogleMap(options = {}) {
     } = options;
 
     // Состояние
-    const map = ref(null);
-    const markers = ref([]);
+    const map = shallowRef(null);
+    const markers = shallowRef([]);
     const infoWindows = ref([]);
-    const markerMap = ref({});
+    const markerMap = shallowRef({});
     const isLoading = ref(true);
     const isMapReady = ref(false);
     const coordinates = ref([]);
@@ -143,72 +132,115 @@ export function useGoogleMap(options = {}) {
     let activePopovers = [];
     let activeMarkerElement = null; // Ссылка на текущий активный маркер (для toggle)
 
-    // Проверка загрузки Google Maps API
-    function isGoogleMapsLoaded() {
-        return typeof google !== 'undefined' && typeof google.maps !== 'undefined';
-    }
+    // Инициализация карты после готовности выбранного API
+    async function initMap(mapCoordinates = [], singleProperty = false, lat = null, lng = null) {
+        if (initializing || map.value || disposed) return;
+        initializing = true;
+        pendingCoordinates = mapCoordinates;
+        try {
+            if (isYandex) {
+                if (!window.ymaps) throw new Error('Яндекс Карты API не загружен');
+                await new Promise((resolve, reject) => ymaps.ready(resolve, reject));
+            } else if (isOsm) {
+                if (!window.L) throw new Error('Leaflet API не загружен');
+            } else if (!window.google?.maps) {
+                throw new Error('Google Maps API не загружен');
+            }
+            if (disposed) return;
+            if (!isYandex && !isOsm) CustomPriceMarker = createCustomPriceMarkerClass();
+            mapCoordinates = pendingCoordinates;
+            const mapContainer = container || document.getElementById(mapId);
+            if (!mapContainer) {
+                console.error('Контейнер для карты не найден:', mapId);
+                isLoading.value = false;
+                return;
+            }
 
-    // Инициализация карты
-    function initMap(mapCoordinates = [], singleProperty = false, lat = null, lng = null) {
-        if (!isGoogleMapsLoaded()) {
-            console.error('Google Maps API не загружен');
-            isLoading.value = false;
-            return;
-        }
+            let mapCenter = { ...defaultCenter };
+            let mapZoom = defaultZoom;
 
-        const mapContainer = document.getElementById(mapId);
-        if (!mapContainer) {
-            console.error('Контейнер для карты не найден:', mapId);
-            isLoading.value = false;
-            return;
-        }
+            // Если это одиночный объект
+            if (singleProperty && lat !== null && lng !== null) {
+                mapCenter = {
+                    lat: parseFloat(lat),
+                    lng: parseFloat(lng)
+                };
+                mapZoom = singleZoom;
+            } else if (mapCoordinates && mapCoordinates.length > 0) {
+                mapCenter = {
+                    lat: parseFloat(mapCoordinates[0].lat),
+                    lng: parseFloat(mapCoordinates[0].lng)
+                };
+            }
 
-        let mapCenter = { ...defaultCenter };
-        let mapZoom = defaultZoom;
-
-        // Если это одиночный объект
-        if (singleProperty && lat && lng) {
-            mapCenter = {
-                lat: parseFloat(lat),
-                lng: parseFloat(lng)
+            const mapOptions = {
+                zoom: mapZoom,
+                center: mapCenter,
+                mapTypeId: 'roadmap'
             };
-            mapZoom = 15;
-        } else if (mapCoordinates && mapCoordinates.length > 0) {
-            mapCenter = {
-                lat: parseFloat(mapCoordinates[0].lat),
-                lng: parseFloat(mapCoordinates[0].lng)
-            };
-        }
 
-        const mapOptions = {
-            zoom: mapZoom,
-            center: mapCenter,
-            mapTypeId: google.maps.MapTypeId.ROADMAP
-        };
+            if (isOsm) {
+                map.value = L.map(mapContainer).setView([mapCenter.lat, mapCenter.lng], mapZoom);
+                L.tileLayer(window.RealtyOsmSettings.tileUrl, {
+                    maxNativeZoom: 19,
+                    maxZoom: 20,
+                    referrerPolicy: 'strict-origin-when-cross-origin',
+                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                }).addTo(map.value);
+                if (typeof ResizeObserver !== 'undefined') {
+                    sizeObserver = new ResizeObserver(() => map.value?.invalidateSize());
+                    sizeObserver.observe(mapContainer);
+                }
+            } else if (isYandex) {
+                map.value = new ymaps.Map(mapContainer, {
+                    center: [mapCenter.lat, mapCenter.lng],
+                    zoom: mapZoom,
+                    controls: ['zoomControl']
+                });
+            } else {
+                map.value = new google.maps.Map(mapContainer, mapOptions);
+            }
 
-        map.value = new google.maps.Map(mapContainer, mapOptions);
+            // Убрали слушатели center_changed, zoom_changed, drag
+            // Теперь popover использует requestAnimationFrame для постоянного трекинга позиции
+            // Это решает проблему инерции карты и работает намного плавнее
 
-        // Убрали слушатели center_changed, zoom_changed, drag
-        // Теперь popover использует requestAnimationFrame для постоянного трекинга позиции
-        // Это решает проблему инерции карты и работает намного плавнее
+            // Добавляем маркеры
+            if (singleProperty && lat !== null && lng !== null) {
+                addSingleMarker(lat, lng);
+            } else if (mapCoordinates && mapCoordinates.length > 0) {
+                addMarkers(mapCoordinates);
+            }
 
-        // Добавляем маркеры
-        if (singleProperty && lat && lng) {
-            addSingleMarker(lat, lng);
-        } else if (mapCoordinates && mapCoordinates.length > 0) {
-            addMarkers(mapCoordinates);
-        }
+            isMapReady.value = true;
+            isLoading.value = false;
 
-        isMapReady.value = true;
-        isLoading.value = false;
-
-        if (onMapReady) {
-            onMapReady(map.value);
+            if (onMapReady) {
+                onMapReady(map.value);
+            }
+        } catch (error) {
+            console.error('Ошибка инициализации карты:', error);
+            isLoading.value = false;
+        } finally {
+            initializing = false;
         }
     }
 
     // Добавить маркер для одиночного объекта
     function addSingleMarker(lat, lng) {
+        if (isOsm) {
+            const marker = L.marker([Number(lat), Number(lng)], { title: 'Объект недвижимости' }).addTo(map.value);
+            markers.value = [...markers.value, marker];
+            return;
+        }
+        if (isYandex) {
+            const marker = new ymaps.Placemark([Number(lat), Number(lng)], {
+                hintContent: 'Объект недвижимости'
+            });
+            map.value.geoObjects.add(marker);
+            markers.value = [...markers.value, marker];
+            return;
+        }
         const marker = new google.maps.Marker({
             position: {
                 lat: parseFloat(lat),
@@ -217,13 +249,14 @@ export function useGoogleMap(options = {}) {
             map: map.value,
             title: 'Объект недвижимости'
         });
-        markers.value.push(marker);
+        markers.value = [...markers.value, marker];
     }
 
     // Добавить маркеры для списка объектов
     function addMarkers(newCoordinates) {
         clearMarkers();
 
+        const nextMarkers = [];
         newCoordinates.forEach(coord => {
             const position = {
                 lat: parseFloat(coord.lat),
@@ -231,16 +264,37 @@ export function useGoogleMap(options = {}) {
             };
 
             // Используем кастомный маркер с ценой
-            const marker = new CustomPriceMarker(position, coord, handleMarkerClick);
-            marker.setMap(map.value);
-            markers.value.push(marker);
+            let marker;
+            if (isOsm) {
+                marker = addOsmPriceMarker(position, coord);
+            } else if (isYandex) {
+                marker = addYandexPriceMarker(position, coord);
+            } else {
+                marker = new CustomPriceMarker(position, coord, handleMarkerClick);
+                marker.setMap(map.value);
+            }
+            nextMarkers.push(marker);
             markerMap.value[coord.id] = {
                 marker: marker
             };
         });
 
+        markers.value = nextMarkers;
+
         // Автоматическое масштабирование
-        if (markers.value.length > 1) {
+        if (isOsm) {
+            if (markers.value.length > 1) {
+                map.value.fitBounds(L.latLngBounds(markers.value.map(marker => marker.getLatLng())), { padding: [40, 40], maxZoom: 16 });
+            } else if (markers.value.length === 1) {
+                map.value.panTo(markers.value[0].getLatLng());
+            }
+        } else if (isYandex) {
+            if (markers.value.length > 1) {
+                map.value.setBounds(map.value.geoObjects.getBounds(), { checkZoomRange: true, zoomMargin: 40 });
+            } else if (markers.value.length === 1) {
+                map.value.setCenter(markers.value[0].geometry.getCoordinates());
+            }
+        } else if (markers.value.length > 1) {
             const bounds = new google.maps.LatLngBounds();
             markers.value.forEach(marker => bounds.extend(marker.getPosition()));
             map.value.fitBounds(bounds);
@@ -249,6 +303,67 @@ export function useGoogleMap(options = {}) {
         }
     }
     
+    function addOsmPriceMarker(position, coord) {
+        const element = document.createElement('div');
+        element.className = 'map-marker-price';
+        element.style.left = '0';
+        element.style.top = '0';
+        element.style.transform = 'translate(-50%, -100%)';
+        element.setAttribute('role', 'button');
+        element.setAttribute('aria-label', 'Объект: ' + coord.title + ', цена: ' + coord.price);
+        const price = document.createElement('span');
+        price.className = 'price-text';
+        price.textContent = coord.price + ' ₽';
+        element.appendChild(price);
+
+        const marker = L.marker([position.lat, position.lng], {
+            icon: L.divIcon({ html: element, className: 'realty-osm-price-icon', iconSize: [0, 0], iconAnchor: [0, 0] }),
+            riseOnHover: true,
+            title: coord.title
+        }).addTo(map.value);
+        marker.on('click', () => handleMarkerClick(coord, element));
+        marker.on('mouseover', () => element.classList.add('hover'));
+        marker.on('mouseout', () => element.classList.remove('hover'));
+        return marker;
+    }
+
+    function addYandexPriceMarker(position, coord) {
+        let markerElement = null;
+        const Layout = ymaps.templateLayoutFactory.createClass(
+            '<div class="map-marker-price" style="transform:translate(-50%, -100%)"><span class="price-text"></span></div>',
+            {
+                build() {
+                    Layout.superclass.build.call(this);
+                    markerElement = this.getParentElement().querySelector('.map-marker-price');
+                    markerElement.querySelector('.price-text').textContent = coord.price + ' ₽';
+                    markerElement.setAttribute('role', 'button');
+                    markerElement.setAttribute('aria-label', 'Объект: ' + coord.title + ', цена: ' + coord.price);
+                },
+                clear() {
+                    markerElement = null;
+                    Layout.superclass.clear.call(this);
+                }
+            }
+        );
+        const marker = new ymaps.Placemark([position.lat, position.lng], {}, {
+            iconLayout: Layout,
+            iconShape: { type: 'Rectangle', coordinates: [[-60, -34], [60, 0]] },
+            openBalloonOnClick: false,
+            openHintOnHover: false
+        });
+        marker.events.add('click', () => {
+            if (markerElement) handleMarkerClick(coord, markerElement);
+        });
+        marker.events.add('mouseenter', () => {
+            if (markerElement) markerElement.classList.add('hover');
+        });
+        marker.events.add('mouseleave', () => {
+            if (markerElement) markerElement.classList.remove('hover');
+        });
+        map.value.geoObjects.add(marker);
+        return marker;
+    }
+
     // Обработчик клика на маркер (работает как toggle)
     function handleMarkerClick(propertyData, markerElement) {
         // Проверяем, это тот же самый маркер? (toggle)
@@ -327,7 +442,11 @@ export function useGoogleMap(options = {}) {
     // Очистка маркеров
     function clearMarkers() {
         markers.value.forEach(marker => {
-            if (marker && typeof marker.setMap === 'function') {
+            if (isOsm && map.value) {
+                marker.remove();
+            } else if (isYandex && map.value) {
+                map.value.geoObjects.remove(marker);
+            } else if (marker && typeof marker.setMap === 'function') {
                 marker.setMap(null);
             } else if (marker && typeof marker.onRemove === 'function') {
                 marker.onRemove();
@@ -365,6 +484,14 @@ export function useGoogleMap(options = {}) {
     function panToProperty(propertyId, lat, lng) {
         if (!map.value) return;
 
+        if (isOsm) {
+            map.value.setView([Number(lat), Number(lng)], 14);
+            return;
+        }
+        if (isYandex) {
+            map.value.setCenter([Number(lat), Number(lng)], 14);
+            return;
+        }
         const position = new google.maps.LatLng(parseFloat(lat), parseFloat(lng));
         map.value.panTo(position);
         map.value.setZoom(14);
@@ -392,9 +519,8 @@ export function useGoogleMap(options = {}) {
     // Обновление координат
     function updateCoordinates(newCoordinates) {
         if (!map.value) {
-            if (isGoogleMapsLoaded()) {
-                initMap(newCoordinates);
-            }
+            pendingCoordinates = newCoordinates;
+            if (!initializing) initMap(newCoordinates);
             return;
         }
 
@@ -453,13 +579,20 @@ export function useGoogleMap(options = {}) {
 
     // Очистка обработчиков событий (для вызова в onUnmounted компонента)
     function cleanupEventListeners() {
+        disposed = true;
+        isMapReady.value = false;
         clearMarkers();
+        if (sizeObserver) sizeObserver.disconnect();
+        if (isOsm && map.value) map.value.remove();
+        if (isYandex && map.value) map.value.destroy();
+        map.value = null;
+        if (typeof jQuery !== 'undefined') jQuery(document).off('ajaxComplete', handleAjaxComplete);
         document.removeEventListener('click', handleCardClick);
     }
 
     // Watch за координатами
     watch(coordinates, (newCoords) => {
-        if (newCoords && newCoords.length > 0 && isMapReady.value) {
+        if (Array.isArray(newCoords) && (initializing || isMapReady.value)) {
             updateCoordinates(newCoords);
         }
     }, { deep: true });

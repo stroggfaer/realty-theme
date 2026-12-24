@@ -396,7 +396,8 @@ function my_cabinet_ajax_create_or_get_booking_thread( $nonce_action = 'my_cabin
         'booking_id' => $booking_id,
     ) );
 }
-add_action( 'wp_ajax_my_cabinet_create_or_get_booking_thread', 'my_cabinet_ajax_create_or_get_booking_thread' );
+// WordPress passes an empty string to callbacks accepting an argument when do_action() has no arguments.
+add_action( 'wp_ajax_my_cabinet_create_or_get_booking_thread', 'my_cabinet_ajax_create_or_get_booking_thread', 10, 0 );
 
 // ============================================================
 // AJAX: Отправка сообщения хозяину

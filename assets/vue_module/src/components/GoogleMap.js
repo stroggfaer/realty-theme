@@ -63,7 +63,6 @@ export default {
       infoWindows,
       isLoading,
       isMapReady,
-      coordinates,
       initMap,
       updateCoordinates,
       initEventListeners,
@@ -75,9 +74,6 @@ export default {
       onMarkerClick: (id) => emit('marker-click', id),
       onMapReady: (mapInstance) => emit('map-ready', mapInstance)
     });
-
-    // Синхронизация координат
-    coordinates.value = props.coordinates;
 
     // Инициализация при монтировании
     onMounted(() => {
@@ -103,8 +99,7 @@ export default {
     // Watch за координатами
     watch(() => props.coordinates, (newCoords) => {
       console.log('[GoogleMap Component] Coordinates prop changed:', newCoords);
-      coordinates.value = newCoords;
-      if (isMapReady.value && newCoords && newCoords.length > 0) {
+      if (Array.isArray(newCoords)) {
         updateCoordinates(newCoords);
       }
     }, { deep: true });

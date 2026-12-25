@@ -1,0 +1,70 @@
+#realty-availability-calendar {
+    --ra-accent: #286d69;
+    --ra-ink: #24343b;
+    --ra-muted: #63747b;
+    --ra-border: #e1e7e8;
+    color: var(--ra-ink);
+    max-width: 1180px;
+    padding: 8px 0 12px;
+    container-type: inline-size;
+}
+#realty-availability-calendar *, #realty-availability-calendar *::before { box-sizing: border-box; }
+#realty-availability-calendar .ra-layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(250px, 1fr); gap: 20px; align-items: start; }
+#realty-availability-calendar .ra-calendar { border: 1px solid var(--ra-border); border-radius: 12px; padding: 18px; background: #fff; }
+#realty-availability-calendar .ra-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+#realty-availability-calendar .ra-month { font-size: 19px; font-weight: 650; line-height: 1.3; text-transform: capitalize; }
+#realty-availability-calendar .ra-navigation { display: flex; align-items: center; gap: 6px; }
+#realty-availability-calendar .ra-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--ra-border); background: white; border-radius: 7px; color: var(--ra-ink); padding: 7px 12px; min-height: 34px; font: inherit; font-weight: 600; cursor: pointer; }
+#realty-availability-calendar .ra-nav { width: 34px; padding: 0; }
+#realty-availability-calendar .ra-button:hover:not(:disabled) { background: #f0f7f6; border-color: #9dc9c5; }
+#realty-availability-calendar button:focus-visible, #realty-availability-calendar input:focus-visible { outline: 2px solid var(--ra-accent); outline-offset: 2px; }
+#realty-availability-calendar .ra-button:disabled { opacity: .48; cursor: default; }
+#realty-availability-calendar .ra-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; text-align: center; }
+#realty-availability-calendar .ra-weekday { font-size: 11px; font-weight: 600; color: var(--ra-muted); padding: 3px 0 6px; }
+#realty-availability-calendar .ra-day { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px; min-height: 49px; padding: 6px 0; border: 1px solid transparent; border-radius: 7px; color: var(--ra-ink); font: inherit; font-weight: 600; cursor: pointer; }
+#realty-availability-calendar .ra-day::after, #realty-availability-calendar .ra-legend i { content: ''; display: inline-block; height: 6px; width: 6px; border-radius: 50%; background: var(--ra-dot); flex-shrink: 0; }
+#realty-availability-calendar .ra-free { --ra-dot: #459e79; }
+#realty-availability-calendar .ra-booked { --ra-dot: #c45050; }
+#realty-availability-calendar .ra-pending { --ra-dot: #cd951c; }
+#realty-availability-calendar .ra-manual { --ra-dot: #7a8792; }
+#realty-availability-calendar .ra-day.ra-free { background: #f4faf6; border-color: #e2efe6; }
+#realty-availability-calendar .ra-day.ra-booked { background: #fcecec; color: #a43838; }
+#realty-availability-calendar .ra-day.ra-pending { background: #fff5dc; color: #93660f; }
+#realty-availability-calendar .ra-day.ra-manual { background: #eaf0f3; color: #52616e; }
+#realty-availability-calendar .ra-day.ra-past { background: #f6f7f7; color: #9ba4aa; border-color: transparent; }
+#realty-availability-calendar .ra-day.ra-past::after { visibility: hidden; }
+#realty-availability-calendar .ra-day:disabled { cursor: default; }
+#realty-availability-calendar .ra-day:hover:not(:disabled) { border-color: var(--ra-accent); }
+#realty-availability-calendar .ra-day.ra-today { box-shadow: inset 0 0 0 1px var(--ra-accent); }
+#realty-availability-calendar .ra-day.ra-selected { background: #d7eeeb; border-color: #83b9b3; color: #195953; }
+#realty-availability-calendar .ra-day.ra-first, #realty-availability-calendar .ra-day.ra-last { background: var(--ra-accent); border-color: var(--ra-accent); color: white; }
+#realty-availability-calendar .ra-day.ra-first::after, #realty-availability-calendar .ra-day.ra-last::after { background: white; }
+#realty-availability-calendar .ra-legend { display: flex; flex-wrap: wrap; column-gap: 13px; row-gap: 7px; margin-top: 16px; }
+#realty-availability-calendar .ra-legend span { display: inline-flex; gap: 6px; align-items: center; font-size: 11px; color: var(--ra-muted); }
+#realty-availability-calendar .ra-legend i { height: 8px; width: 8px; }
+#realty-availability-calendar .ra-month-summary { border-top: 1px solid var(--ra-border); margin-top: 14px; padding-top: 12px; font-size: 12px; color: var(--ra-muted); }
+#realty-availability-calendar .ra-sidebar { border: 1px solid var(--ra-border); border-radius: 12px; padding: 18px; background: #f8faf9; min-width: 0; }
+#realty-availability-calendar .ra-panel-heading { display: flex; align-items: center; gap: 8px; }
+#realty-availability-calendar .ra-panel-heading .dashicons { color: var(--ra-accent); }
+#realty-availability-calendar .ra-sidebar h3 { font-size: 14px; line-height: 1.4; margin: 0; padding: 0; color: var(--ra-ink); }
+#realty-availability-calendar .ra-hint { color: var(--ra-muted); margin: 8px 0 14px; font-size: 12px; }
+#realty-availability-calendar .ra-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+#realty-availability-calendar .ra-fields label { font-size: 11px; font-weight: 600; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+#realty-availability-calendar .ra-fields input { width: 100%; min-width: 0; min-height: 39px; margin: 0; padding: 5px 7px; border: 1px solid #d5dfe0; border-radius: 7px; background: #fff; color: var(--ra-ink); font-size: 12px; }
+#realty-availability-calendar .ra-selection-info { min-height: 26px; display: flex; justify-content: space-between; align-items: center; margin: 8px 0; color: var(--ra-muted); font-size: 12px; }
+#realty-availability-calendar .ra-link { border: 0; background: transparent; color: var(--ra-accent); padding: 3px 0; font: inherit; cursor: pointer; text-decoration: underline; }
+#realty-availability-calendar .ra-primary { width: 100%; background: var(--ra-accent); border-color: var(--ra-accent); color: white; min-height: 40px; }
+#realty-availability-calendar .ra-primary:hover:not(:disabled) { background: #205956; border-color: #205956; }
+#realty-availability-calendar .ra-primary .dashicons { font-size: 16px; width: 16px; height: 16px; }
+#realty-availability-calendar .ra-status { color: var(--ra-accent); font-size: 12px; margin: 8px 0 0; }
+#realty-availability-calendar .ra-status:empty { display: none; }
+#realty-availability-calendar .ra-status[data-error] { color: #b42330; }
+#realty-availability-calendar .ra-block-heading { border-top: 1px solid var(--ra-border); margin-top: 19px; padding-top: 16px; display: flex; gap: 8px; align-items: center; }
+#realty-availability-calendar .ra-count { padding: 1px 7px; border: 1px solid var(--ra-border); border-radius: 20px; background: white; color: var(--ra-muted); font-size: 11px; }
+#realty-availability-calendar .ra-blocks { display: grid; gap: 8px; margin-top: 10px; }
+#realty-availability-calendar .ra-empty { display: flex; gap: 8px; align-items: center; color: var(--ra-muted); font-size: 12px; padding: 12px 10px; border: 1px dashed #d4dfdf; border-radius: 7px; }
+#realty-availability-calendar .ra-block { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 10px; background: white; border: 1px solid var(--ra-border); border-radius: 7px; }
+#realty-availability-calendar .ra-block-date { font-size: 12px; font-weight: 600; }
+#realty-availability-calendar .ra-block .ra-button { font-size: 11px; min-height: 29px; padding: 4px 8px; color: var(--ra-accent); }
+@container (max-width: 680px) { #realty-availability-calendar .ra-layout { grid-template-columns: minmax(0,1fr); gap: 12px; } }
+@container (max-width: 380px) { #realty-availability-calendar .ra-calendar, #realty-availability-calendar .ra-sidebar { padding: 12px; } #realty-availability-calendar .ra-header { flex-wrap: wrap; } #realty-availability-calendar .ra-day { min-height: 39px; } #realty-availability-calendar .ra-fields { grid-template-columns: 1fr; } }

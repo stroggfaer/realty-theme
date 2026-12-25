@@ -155,10 +155,7 @@ class PropertyFeature {
         $checkin = $params['checkin_date'] ?? '';
         $checkout = $params['checkout_date'] ?? '';
         if (realty_booking_valid_date($checkin) && realty_booking_valid_date($checkout) && $checkin < $checkout) {
-            $conflicts = realty_booking_conflict_ids(0, $checkin, $checkout);
-            $args['post__not_in'] = array_values(array_unique(array_filter(array_map(function($id) {
-                return (int) get_post_meta($id, '_property_id', true);
-            }, $conflicts))));
+            $args['post__not_in'] = realty_unavailable_property_ids($checkin, $checkout);
         }
         // Выполняем запрос
         $query = new WP_Query($args);
@@ -640,6 +637,12 @@ class PropertyFeature {
             }
             if (!empty($meta_query)) {
                 $query->set('meta_query', $meta_query);
+            }
+
+            $checkin = $params['checkin_date'] ?? '';
+            $checkout = $params['checkout_date'] ?? '';
+            if (realty_booking_valid_date($checkin) && realty_booking_valid_date($checkout) && $checkin < $checkout) {
+                $query->set('post__not_in', array_values(array_unique(array_merge($query->get('post__not_in') ?: [], realty_unavailable_property_ids($checkin, $checkout)))));
             }
 
             // Характеристики не модифицируем в основном запросе, так как логика OR сложная

@@ -78,6 +78,7 @@ function realty_acquire_booking_lock( $property_id ) {
     if ( (int) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $lock, 5 ) ) !== 1 ) {
         return false;
     }
+    wp_cache_delete( $property_id, 'post_meta' );
     register_shutdown_function( function() use ( $wpdb, $lock ) {
         $wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
     } );
@@ -459,7 +460,7 @@ function realty_update_booking_status( $booking_id, $new_status, $user_id = 0 ) 
     }
 
     // Валидация статуса
-    $valid_statuses = array( 'new', 'in_progress', 'confirmed', 'completed', 'cancelled' );
+    $valid_statuses = array( 'new', 'in_progress', 'confirmed', 'checkin', 'completed', 'cancelled' );
     if ( ! in_array( $new_status, $valid_statuses, true ) ) {
         return new WP_Error( 'invalid_status', 'Некорректный статус.' );
     }
@@ -484,7 +485,24 @@ function realty_update_booking_status( $booking_id, $new_status, $user_id = 0 ) 
         }
     }
 
-    // Обновляем статус
+    $property_id = (int) get_post_meta( $booking_id, '_property_id', true );
+    if ( ! $property_id || ! realty_acquire_booking_lock( $property_id ) ) {
+        return new WP_Error( 'booking_locked', 'Повторите попытку.' );
+    }
+    wp_cache_delete( $booking_id, 'post_meta' );
+    if ( ! realty_booking_transition_allowed( get_post_meta( $booking_id, '_status', true ), $new_status ) ) {
+        return new WP_Error( 'invalid_status', 'Недопустимый переход статуса.' );
+    }
+    if ( in_array( $new_status, array( 'confirmed', 'checkin' ), true ) ) {
+        $start = get_post_meta( $booking_id, '_checkin_date', true );
+        $end = get_post_meta( $booking_id, '_checkout_date', true );
+        if ( ! realty_booking_valid_date( $start ) || ! realty_booking_valid_date( $end ) || $start >= $end ) {
+            return new WP_Error( 'invalid_dates', 'Укажите корректные даты заезда и выезда.' );
+        }
+        if ( realty_property_unavailable( $property_id, $start, $end, $booking_id ) ) {
+            return new WP_Error( 'unavailable', 'Объект занят на выбранные даты.' );
+        }
+    }
     update_post_meta( $booking_id, '_status', $new_status );
 
     return true;

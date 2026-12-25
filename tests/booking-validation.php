@@ -40,12 +40,29 @@ function realty_get_guest_types_config() {
 }
 
 function get_post_meta( $id, $key, $single = true ) {
-    return $key === 'guests_count' ? 4 : '';
+    return $GLOBALS['realty_test_meta'][$id][$key] ?? ( $key === 'guests_count' ? 4 : '' );
 }
 
 function get_posts( $args ) {
     $GLOBALS['realty_test_query'] = $args;
-    return array();
+    $ids = array();
+    foreach ( $GLOBALS['realty_test_meta'] ?? array() as $id => $meta ) {
+        if ( ($meta['post_type'] ?? '') !== $args['post_type'] || in_array( $id, $args['post__not_in'] ?? array(), true ) ) { continue; }
+        if ( isset( $args['meta_key'] ) && ! isset( $meta[$args['meta_key']] ) ) { continue; }
+        foreach ( $args['meta_query'] ?? array() as $clause ) {
+            $value = $meta[$clause['key']] ?? '';
+            $target = $clause['value'];
+            switch ( $clause['compare'] ?? '=' ) {
+                case 'IN': $matches = in_array( $value, $target, true ); break;
+                case '<': $matches = $value < $target; break;
+                case '>': $matches = $value > $target; break;
+                default: $matches = $value == $target;
+            }
+            if ( ! $matches ) { continue 2; }
+        }
+        $ids[] = $id;
+    }
+    return $ids;
 }
 
 function add_action( $hook, $callback, $priority = 10, $accepted_args = 1 ) {
@@ -57,6 +74,7 @@ function add_filter( ...$args ) {
 }
 
 require dirname( __DIR__ ) . '/inc/features/booking/booking-functions.php';
+require dirname( __DIR__ ) . '/inc/features/booking/availability.php';
 require dirname( __DIR__ ) . '/my/hook/hook-function.php';
 
 $test_count = 0;
@@ -100,4 +118,27 @@ expect( $query['post__not_in'] === array( 9 ), 'Editing a booking excludes that 
 
 expect( $GLOBALS['realty_test_actions']['wp_ajax_my_cabinet_create_or_get_booking_thread'] === 0, 'WordPress AJAX hook preserves the default booking nonce action' );
 
+$GLOBALS['realty_test_meta'] = array(
+    1 => array( 'post_type' => 'property', '_realty_manual_blocks' => array( array( 'id' => 'manual', 'start' => '2026-12-27', 'end' => '2026-12-29' ) ) ),
+    2 => array( 'post_type' => 'property' ),
+    9 => array( 'post_type' => 'booking_request', '_property_id' => 1, '_status' => 'new', '_checkin_date' => '2026-12-24', '_checkout_date' => '2026-12-26' ),
+);
+expect( ! realty_property_unavailable( 1, '2026-12-24', '2026-12-26' ), 'New request leaves dates available' );
+$GLOBALS['realty_test_meta'][9]['_status'] = 'confirmed';
+expect( realty_property_unavailable( 1, '2026-12-24', '2026-12-26' ), 'Confirmation blocks the dates' );
+expect( realty_unavailable_property_ids( '2026-12-24', '2026-12-26' ) === array( 1 ), 'Search excludes confirmed property' );
+expect( ! realty_property_unavailable( 1, '2026-12-26', '2026-12-27' ), 'Checkout date remains available' );
+expect( ! realty_property_unavailable( 1, '2026-12-24', '2026-12-26', 9 ), 'Editing own booking is allowed' );
+expect( count( realty_availability_intervals( 1 ) ) === 2, 'Public calendar includes booking and manual block' );
+$GLOBALS['realty_test_meta'][9]['_status'] = 'checkin';
+expect( realty_property_unavailable( 1, '2026-12-24', '2026-12-26' ), 'Check-in keeps dates blocked' );
+$GLOBALS['realty_test_meta'][9]['_status'] = 'cancelled';
+expect( ! realty_property_unavailable( 1, '2026-12-24', '2026-12-26' ), 'Cancellation releases dates' );
+expect( realty_unavailable_property_ids( '2026-12-24', '2026-12-26' ) === array(), 'Cancelled property returns to search' );
+expect( realty_property_unavailable( 1, '2026-12-27', '2026-12-29' ), 'Manual block remains after cancellation' );
+expect( realty_unavailable_property_ids( '2026-12-27', '2026-12-29' ) === array( 1 ), 'Search excludes manually blocked property' );
+expect( ! realty_property_unavailable( 2, '2026-12-27', '2026-12-29' ), 'Other property is unaffected' );
+expect( count( realty_availability_intervals( 1 ) ) === 1 && ! isset( realty_availability_intervals( 1 )[0]['id'] ), 'Public calendar omits cancelled booking and manual ID' );
+$GLOBALS['realty_test_meta'][1]['_realty_manual_blocks'] = array();
+expect( ! realty_property_unavailable( 1, '2026-12-27', '2026-12-29' ), 'Removing manual block releases dates' );
 echo $test_count . ' tests passed.' . PHP_EOL;

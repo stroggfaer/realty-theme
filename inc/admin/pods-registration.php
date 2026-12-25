@@ -111,17 +111,6 @@ function setup_property_pods() {
                     'type' => 'text',
                     'required' => false,
                 ),
-                'availability_dates' => array(
-                    'name' => 'availability_dates',
-                    'label' => 'Даты доступности',
-                    'type' => 'date',
-                    'required' => false,
-                    'options' => array(
-                        'date_format' => 'Y-m-d',
-                        'pick_date' => true,
-                        'pick_time' => false,
-                    )
-                ),
                 'gallery' => array(
                     'name' => 'gallery',
                     'label' => 'Галерея изображений',

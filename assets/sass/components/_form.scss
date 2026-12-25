@@ -855,3 +855,9 @@ header.site-header {
     -moz-appearance: textfield;
 }
 
+
+.el-date-table td.realty-unavailable-day .el-date-table-cell__text {
+  text-decoration: line-through;
+  color: #a4262c;
+}
+.booking-availability-message { color: #a4262c; font-size: 13px; }

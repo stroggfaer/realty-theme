@@ -59,12 +59,17 @@ export default {
           end-placeholder="Выезд"
           format="D MMM"
           value-format="YYYY-MM-DD"
-          :disabled-date="disabledCheckinDate"
+          :disabled-date="disabledAvailabilityDate"
+          :cell-class-name="availabilityCellClass"
+          @calendar-change="handleCalendarChange"
+          @visible-change="handleCalendarVisibility"
           @change="handleDateChange"
           :prefix-icon="{ render: DateRangeIcon }"
           class="booking-date-picker"
           size="large"
         />
+        <p v-if="availabilityMessage" role="status" class="booking-availability-message">{{ availabilityMessage }}</p>
+        <small>Занятые даты отмечены в календаре.</small>
       </div>
 
       <!-- Guests Popover -->
@@ -166,6 +171,50 @@ export default {
     const guestsPopoverVisible = ref(false);
     const guestsDisplayText = ref('Гости');
     const longStayDialogVisible = ref(false);
+    const unavailable = ref([]);
+    const availabilityMessage = ref('');
+    const availabilityReady = ref(false);
+    const selectingStart = ref(null);
+    const formatDate = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    const overlaps = (start, end) => unavailable.value.some(item => start < item.end && end > item.start);
+    function availabilityCellClass(date) {
+      const day = formatDate(date);
+      return unavailable.value.some(item => item.start <= day && day < item.end) ? 'realty-unavailable-day' : '';
+    }
+    function disabledAvailabilityDate(date) {
+      if (disabledCheckinDate(date)) return true;
+      const day = formatDate(date);
+      if (!selectingStart.value) return Boolean(availabilityCellClass(date));
+      const first = selectingStart.value;
+      return day === first || overlaps(day < first ? day : first, day < first ? first : day);
+    }
+    function handleCalendarChange(dates) {
+      selectingStart.value = dates?.[0] && !dates[1] ? formatDate(dates[0]) : null;
+    }
+    function handleCalendarVisibility(visible) {
+      selectingStart.value = null;
+      if (visible) loadAvailability();
+    }
+    async function loadAvailability() {
+      availabilityReady.value = false;
+      try {
+        const url = new URL(props.ajaxUrl, window.location.href);
+        url.searchParams.set('action', 'realty_availability');
+        url.searchParams.set('property_id', props.propertyId);
+        const response = await fetch(url, { cache: 'no-store' });
+        const result = await response.json();
+        if (!result.success || !Array.isArray(result.data)) throw new Error('availability');
+        unavailable.value = result.data;
+        availabilityReady.value = true;
+        if (checkinDate.value && overlaps(checkinDate.value, checkoutDate.value)) {
+          dateRange.value = null;
+          checkinDate.value = checkoutDate.value = '';
+          availabilityMessage.value = 'Выбранный период занят. Выберите другие даты.';
+        } else { availabilityMessage.value = ''; }
+      } catch (error) {
+        availabilityMessage.value = 'Не удалось проверить доступность. Попробуйте ещё раз.';
+      }
+    }
 
     // Получаем конфигурацию гостей из props
     const guestsConfig = computed(() => {
@@ -179,12 +228,17 @@ export default {
 
     // Обработка изменения дат
     function handleDateChange(val) {
-      if (val && val.length === 2) {
+      if (val && val.length === 2 && val[0] < val[1] && !overlaps(val[0], val[1])) {
+        availabilityMessage.value = '';
         checkinDate.value = val[0];
         checkoutDate.value = val[1];
       } else {
         checkinDate.value = '';
         checkoutDate.value = '';
+        if (val && val.length === 2) {
+          dateRange.value = null;
+          availabilityMessage.value = 'Выбранный период занят или некорректен.';
+        }
       }
     }
 
@@ -223,6 +277,11 @@ export default {
 
     // Обработка кнопки "Написать хозяину"
     async function handleContactHost() {
+      await loadAvailability();
+      if (!availabilityReady.value || !checkinDate.value || !checkoutDate.value) {
+        availabilityMessage.value = availabilityMessage.value || 'Выберите свободные даты.';
+        return;
+      }
       const isLoggedIn = window.RealtyData?.isLoggedIn || false;
       if (!isLoggedIn) {
         window.jQuery('.js-modal-auth').trigger('click');
@@ -318,6 +377,7 @@ export default {
     onMounted(() => {
       initGuestValues();
       updateGuestsDisplay();
+      loadAvailability();
     });
 
     return {
@@ -331,6 +391,11 @@ export default {
       guestsDisplayText,
       disabledCheckinDate,
       disabledCheckoutDate,
+      disabledAvailabilityDate,
+      availabilityCellClass,
+      availabilityMessage,
+      handleCalendarChange,
+      handleCalendarVisibility,
       handleDateChange,
       updateGuestsDisplay,
       initGuestValues,

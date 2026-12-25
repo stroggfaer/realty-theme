@@ -307,7 +307,7 @@ function my_cabinet_ajax_create_or_get_booking_thread( $nonce_action = 'my_cabin
     if ( ! realty_acquire_booking_lock( $property_id ) ) {
         wp_send_json_error( array( 'message' => 'Заявка обрабатывается. Повторите попытку.' ), 409 );
     }
-    if ( realty_booking_conflict_ids( $property_id, $checkin_date, $checkout_date ) ) {
+    if ( realty_property_unavailable( $property_id, $checkin_date, $checkout_date ) ) {
         wp_send_json_error( array( 'message' => 'Объект занят на выбранные даты.' ), 409 );
     }
     $current_user_id = get_current_user_id();
@@ -479,6 +479,9 @@ function my_cabinet_ajax_send_message() {
             // Re-read after acquiring the lock: another request may have updated the status.
             wp_cache_delete( $booking_request_id, 'post_meta' );
             $current_status = get_post_meta( $booking_request_id, '_status', true );
+            if ( $current_status === 'pending' && realty_property_unavailable( $property_id, get_post_meta( $booking_request_id, '_checkin_date', true ), get_post_meta( $booking_request_id, '_checkout_date', true ), $booking_request_id ) ) {
+                wp_send_json_error( array( 'message' => 'Объект занят на выбранные даты.' ), 409 );
+            }
             if ( ! get_userdata( $owner_id ) || in_array( $current_status, array( 'completed', 'cancelled' ), true ) ) {
                 wp_send_json_error( array( 'message' => 'Диалог закрыт.' ), 403 );
             }
@@ -1576,7 +1579,7 @@ function my_cabinet_ajax_update_booking_details() {
     if ( ! realty_booking_transition_allowed( $current_status, $booking_status ) ) {
         wp_send_json_error( array( 'message' => 'Недопустимый переход статуса.' ), 400 );
     }
-    if ( in_array( $booking_status, array( 'confirmed', 'checkin' ), true ) && realty_booking_conflict_ids( $property_id, $checkin_date, $checkout_date, $booking_id ) ) {
+    if ( in_array( $booking_status, array( 'confirmed', 'checkin' ), true ) && realty_property_unavailable( $property_id, $checkin_date, $checkout_date, $booking_id ) ) {
         wp_send_json_error( array( 'message' => 'Объект уже занят на выбранные даты.' ), 409 );
     }
     if ( in_array( $current_status, array( 'pending', 'completed', 'cancelled' ), true ) ) {

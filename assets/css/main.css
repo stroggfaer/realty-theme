@@ -3305,6 +3305,16 @@ header.site-header .main-search-form-container .property-filter-form .el-input__
   -moz-appearance: textfield;
 }
 
+.el-date-table td.realty-unavailable-day .el-date-table-cell__text {
+  text-decoration: line-through;
+  color: #a4262c;
+}
+
+.booking-availability-message {
+  color: #a4262c;
+  font-size: 13px;
+}
+
 .property-detail {
   margin-bottom: 30px;
 }

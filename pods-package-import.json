@@ -252,16 +252,6 @@
                             "number_min": "1"
                         },
                         {
-                            "name": "availability_dates",
-                            "id": 17,
-                            "label": "\u0414\u0430\u0442\u044b \u0434\u043e\u0441\u0442\u0443\u043f\u043d\u043e\u0441\u0442\u0438",
-                            "description": "\u0414\u0430\u0442\u044b, \u043a\u043e\u0433\u0434\u0430 \u043e\u0431\u044a\u0435\u043a\u0442 \u0434\u043e\u0441\u0442\u0443\u043f\u0435\u043d \u0434\u043b\u044f \u0431\u0440\u043e\u043d\u0438\u0440\u043e\u0432\u0430\u043d\u0438\u044f",
-                            "weight": 5,
-                            "type": "date",
-                            "date_format": "m\/d\/Y",
-                            "repeatable": "1"
-                        },
-                        {
                             "name": "gallery",
                             "id": 18,
                             "label": "\u0413\u0430\u043b\u0435\u0440\u0435\u044f \u0438\u0437\u043e\u0431\u0440\u0430\u0436\u0435\u043d\u0438\u0439",

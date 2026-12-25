@@ -22,8 +22,8 @@
 .my-dashboard-layout .my-threads-table { display: block; overflow-x: auto; }
 .site-main-map .property-layout .content-card-list { min-width: 0; flex: 1 1 700px; }
 .site-main-map .property-map-container { min-width: 0; flex: 1 1 450px; }
-.site-main-map .properties-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); }
-.property-archive-container.location-page .content-card-list .properties-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+.site-main-map .properties-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 235px), 1fr)); }
+.property-archive-container.location-page .content-card-list .properties-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
 .the-content { overflow-wrap: anywhere; }
 .the-content img, .the-content iframe, .the-content video { max-width: 100%; }
 .the-content img { height: auto; }
@@ -39,7 +39,7 @@
   header.site-header .main-search-form-container { order: 2; flex: 1 0 100%; max-width: 100%; }
   .my-dashboard-layout .my-content-grid { grid-template-columns: minmax(0, 1fr); }
   .my-dashboard-layout .my-content-sidebar { position: static; }
-  .properties-grid, .content-area .list-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .content-area .list-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 }
 
 @media (max-width: 1024px) {
@@ -52,7 +52,7 @@
 }
 
 @media (max-width: $media-md) {
-  .properties-grid, .content-area .list-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .content-area .list-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .my-sidebar { width: 100%; flex: auto; height: auto; }
   .my-sidebar .wrap-sidebar { height: auto; position: static; padding: 8px; margin: 12px 0; }
   .my-sidebar-nav, .my-sidebar-footer { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; }
@@ -80,10 +80,8 @@
   .site-header .actions .button__com { min-width: 0; padding: 8px 10px; }
   .site-header .user-menu__name { max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .main-search-form-container .property-filter-form .filter-row { grid-template-columns: minmax(0, 1fr); }
-  .properties-grid, .content-area .list-grid,
-  .my-dashboard-layout .my-main-content.favorites .properties-grid,
-  .site-main-map .properties-grid,
-  .property-archive-container.location-page .content-card-list .properties-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .content-area .list-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .my-dashboard-layout .my-main-content.favorites .properties-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .site-main-map .property-layout .content-card-list { padding: 12px; }
   .property-detail .property-columns { gap: 16px; }
   .property-detail .property-gallery-container .main-slider-wrapper img { height: clamp(200px, 65vw, 300px); }

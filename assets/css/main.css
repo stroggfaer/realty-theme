@@ -659,18 +659,16 @@ body {
 
 .properties-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
   gap: 24px;
 }
 @media screen and (max-width: 992px) {
   .properties-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
   }
 }
 @media screen and (max-width: 520px) {
   .properties-grid {
-    grid-template-columns: repeat(1, minmax(0, 1fr));
     gap: 12px;
   }
 }
@@ -5714,11 +5712,11 @@ body:has(.my-dashboard-layout) {
 }
 
 .site-main-map .properties-grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 235px), 1fr));
 }
 
 .property-archive-container.location-page .content-card-list .properties-grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
 }
 
 .the-content {
@@ -5775,7 +5773,7 @@ body:has(.my-dashboard-layout) {
   .my-dashboard-layout .my-content-sidebar {
     position: static;
   }
-  .properties-grid, .content-area .list-grid {
+  .content-area .list-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
   }
@@ -5807,7 +5805,7 @@ body:has(.my-dashboard-layout) {
   }
 }
 @media (max-width: 992px) {
-  .properties-grid, .content-area .list-grid {
+  .content-area .list-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .my-sidebar {
@@ -5907,10 +5905,11 @@ body:has(.my-dashboard-layout) {
   .main-search-form-container .property-filter-form .filter-row {
     grid-template-columns: minmax(0, 1fr);
   }
-  .properties-grid, .content-area .list-grid,
-  .my-dashboard-layout .my-main-content.favorites .properties-grid,
-  .site-main-map .properties-grid,
-  .property-archive-container.location-page .content-card-list .properties-grid {
+  .content-area .list-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .my-dashboard-layout .my-main-content.favorites .properties-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }

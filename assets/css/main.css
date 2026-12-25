@@ -6055,16 +6055,50 @@ body:has(.my-dashboard-layout) {
   outline-offset: 2px;
 }
 
-.main-search-form-container .home-filter .el-input:not(.is-disabled) > .el-input__wrapper:hover:not(:focus-within):not(.is-focus),
-.main-search-form-container .home-filter .el-date-editor.el-range-editor:not(.is-disabled):hover:not(:focus-within):not(.is-active):not(.is-focus):not(.is-focused),
-.main-search-form-container .home-filter .guests-group .input-with-icon:hover:not(:focus-within):not([aria-expanded=true]) {
+.home-filter .filter-row .el-autocomplete .el-input > .el-input__wrapper, .home-filter .filter-row .el-autocomplete .el-input > .el-input__wrapper:hover, .home-filter .filter-row .el-autocomplete .el-input > .el-input__wrapper:focus, .home-filter .filter-row .el-autocomplete .el-input > .el-input__wrapper:focus-within, .home-filter .filter-row .el-autocomplete .el-input > .el-input__wrapper.is-focus, .home-filter .filter-row .el-autocomplete .el-input > .el-input__wrapper.is-focused, .home-filter .filter-row .el-autocomplete .el-input > .el-input__wrapper.is-active, .home-filter .filter-row .el-autocomplete .el-input > .el-input__wrapper[aria-expanded=true],
+.home-filter .filter-row .el-date-editor.el-range-editor,
+.home-filter .filter-row .el-date-editor.el-range-editor:hover,
+.home-filter .filter-row .el-date-editor.el-range-editor:focus,
+.home-filter .filter-row .el-date-editor.el-range-editor:focus-within,
+.home-filter .filter-row .el-date-editor.el-range-editor.is-focus,
+.home-filter .filter-row .el-date-editor.el-range-editor.is-focused,
+.home-filter .filter-row .el-date-editor.el-range-editor.is-active,
+.home-filter .filter-row .el-date-editor.el-range-editor[aria-expanded=true],
+.home-filter .filter-row .guests-group .input-with-icon,
+.home-filter .filter-row .guests-group .input-with-icon:hover,
+.home-filter .filter-row .guests-group .input-with-icon:focus,
+.home-filter .filter-row .guests-group .input-with-icon:focus-within,
+.home-filter .filter-row .guests-group .input-with-icon.is-focus,
+.home-filter .filter-row .guests-group .input-with-icon.is-focused,
+.home-filter .filter-row .guests-group .input-with-icon.is-active,
+.home-filter .filter-row .guests-group .input-with-icon[aria-expanded=true],
+.home-filter .filter-row .el-autocomplete .el-input__inner,
+.home-filter .filter-row .el-autocomplete .el-input__inner:hover,
+.home-filter .filter-row .el-autocomplete .el-input__inner:focus,
+.home-filter .filter-row .el-autocomplete .el-input__inner:focus-within,
+.home-filter .filter-row .el-autocomplete .el-input__inner.is-focus,
+.home-filter .filter-row .el-autocomplete .el-input__inner.is-focused,
+.home-filter .filter-row .el-autocomplete .el-input__inner.is-active,
+.home-filter .filter-row .el-autocomplete .el-input__inner[aria-expanded=true],
+.home-filter .filter-row .el-date-editor .el-range-input,
+.home-filter .filter-row .el-date-editor .el-range-input:hover,
+.home-filter .filter-row .el-date-editor .el-range-input:focus,
+.home-filter .filter-row .el-date-editor .el-range-input:focus-within,
+.home-filter .filter-row .el-date-editor .el-range-input.is-focus,
+.home-filter .filter-row .el-date-editor .el-range-input.is-focused,
+.home-filter .filter-row .el-date-editor .el-range-input.is-active,
+.home-filter .filter-row .el-date-editor .el-range-input[aria-expanded=true],
+.home-filter .filter-row .guests-group .guests-placeholder,
+.home-filter .filter-row .guests-group .guests-placeholder:hover,
+.home-filter .filter-row .guests-group .guests-placeholder:focus,
+.home-filter .filter-row .guests-group .guests-placeholder:focus-within,
+.home-filter .filter-row .guests-group .guests-placeholder.is-focus,
+.home-filter .filter-row .guests-group .guests-placeholder.is-focused,
+.home-filter .filter-row .guests-group .guests-placeholder.is-active,
+.home-filter .filter-row .guests-group .guests-placeholder[aria-expanded=true] {
+  border-color: transparent !important;
   box-shadow: none !important;
-}
-.main-search-form-container .home-filter .guests-group .input-with-icon {
-  border-radius: 8px;
-}
-.main-search-form-container .home-filter .guests-group .input-with-icon:focus-within, .main-search-form-container .home-filter .guests-group .input-with-icon[aria-expanded=true] {
-  box-shadow: 0 0 0 1px #2c6e6a inset !important;
+  outline: none !important;
 }
 
 .el-input-number .el-input:not(.is-disabled) > .el-input__wrapper, .el-input-number .el-input:not(.is-disabled) > .el-input__wrapper:hover, .el-input-number .el-input:not(.is-disabled) > .el-input__wrapper:focus-within, .el-input-number .el-input:not(.is-disabled) > .el-input__wrapper.is-focus {
